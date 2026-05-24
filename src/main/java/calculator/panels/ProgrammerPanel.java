@@ -1,6 +1,7 @@
 package calculator.panels;
 
 import calculator.entities.Calculator;
+import calculator.entities.CalculatorBase;
 import calculator.utilities.CalculatorUtility;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -62,6 +63,8 @@ public class ProgrammerPanel extends JPanel
     protected JPanel programmerPanel;
     protected boolean isShiftPressed, isInitialized;
     protected int leftParenthesisClickCount, rightParenthesisClickCount;
+    private CalculatorBase calculatorBase = BASE_DECIMAL;
+    private CalculatorBase previousBase = null;
 
     /* CONSTRUCTORS */
     /**
@@ -1542,5 +1545,47 @@ public class ProgrammerPanel extends JPanel
     public boolean parenthesisClickCountIsEqual()
     {
         return leftParenthesisClickCount == rightParenthesisClickCount;
+    }
+
+    /**
+     * Returns the current {@link CalculatorBase} for the ProgrammerPanel.
+     *
+     * @return the current calculator base
+     */
+    public CalculatorBase getCalculatorBase()
+    {
+        return calculatorBase;
+    }
+
+    /**
+     * Sets the current {@link CalculatorBase} for the ProgrammerPanel.
+     *
+     * @param calculatorBase the base to set
+     */
+    public void setCalculatorBase(CalculatorBase calculatorBase)
+    {
+        this.calculatorBase = calculatorBase;
+        LOGGER.debug("CalculatorBase set to {}", calculatorBase);
+    }
+
+    /**
+     * Returns the previous {@link CalculatorBase} for the ProgrammerPanel.
+     *
+     * @return the previous calculator base
+     */
+    public CalculatorBase getPreviousBase()
+    {
+        return previousBase;
+    }
+
+    /**
+     * Sets the previous {@link CalculatorBase} for the ProgrammerPanel.
+     *
+     * @param previousBase the previous base to set
+     */
+    public void setPreviousBase(CalculatorBase previousBase)
+    {
+        this.previousBase = previousBase;
+        LOGGER.debug("PreviousBase set to {}", previousBase);
     }
 }

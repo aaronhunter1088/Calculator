@@ -1,6 +1,7 @@
 package calculator.panels;
 
 import calculator.entities.Calculator;
+import calculator.entities.CalculatorBase;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -9,6 +10,7 @@ import java.awt.*;
 import java.io.Serial;
 
 import static calculator.entities.CalculatorView.VIEW_SCIENTIFIC;
+import static calculator.entities.CalculatorBase.BASE_DECIMAL;
 
 /**
  * ScientificPanel
@@ -29,6 +31,8 @@ public class ScientificPanel extends JPanel
     private GridBagConstraints constraints;
     private JPanel scientificPanel;
     private boolean isInitialized;
+    private CalculatorBase calculatorBase = BASE_DECIMAL;
+    private CalculatorBase previousBase = null;
 
     /* CONSTRUCTORS */
     /**
@@ -99,6 +103,48 @@ public class ScientificPanel extends JPanel
     public boolean isInitialized()
     {
         return isInitialized;
+    }
+
+    /**
+     * Returns the current {@link CalculatorBase} for the ScientificPanel.
+     *
+     * @return the current calculator base
+     */
+    public CalculatorBase getCalculatorBase()
+    {
+        return calculatorBase;
+    }
+
+    /**
+     * Sets the current {@link CalculatorBase} for the ScientificPanel.
+     *
+     * @param calculatorBase the base to set
+     */
+    public void setCalculatorBase(CalculatorBase calculatorBase)
+    {
+        this.calculatorBase = calculatorBase;
+        LOGGER.debug("CalculatorBase set to {}", calculatorBase);
+    }
+
+    /**
+     * Returns the previous {@link CalculatorBase} for the ScientificPanel.
+     *
+     * @return the previous calculator base
+     */
+    public CalculatorBase getPreviousBase()
+    {
+        return previousBase;
+    }
+
+    /**
+     * Sets the previous {@link CalculatorBase} for the ScientificPanel.
+     *
+     * @param previousBase the previous base to set
+     */
+    public void setPreviousBase(CalculatorBase previousBase)
+    {
+        this.previousBase = previousBase;
+        LOGGER.debug("PreviousBase set to {}", previousBase);
     }
 
 }

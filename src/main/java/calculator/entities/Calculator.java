@@ -120,9 +120,8 @@ public class Calculator extends JFrame
     private JTextPane textPane, historyTextPane;
     // Preferences
     private Preferences preferences;
-    // Current view, base, byte, date operation, converter type, and panel (view)
+    // Current view, byte, date operation, converter type, and panel (view)
     private CalculatorView calculatorView;
-    private CalculatorBase calculatorBase, previousBase;
     private CalculatorByte calculatorByte;
     private DateOperation dateOperation;
     private CalculatorConverterType converterType;
@@ -218,7 +217,7 @@ public class Calculator extends JFrame
     {
         super(calculatorView.getView());
         setCalculatorView(calculatorView);
-        setCalculatorBase(calculatorBase == null ? BASE_DECIMAL : calculatorBase);
+        final CalculatorBase resolvedBase = calculatorBase == null ? BASE_DECIMAL : calculatorBase;
         setCalculatorByte(calculatorByte == null ? BYTE_BYTE : calculatorByte);
         setConverterType(converterType == null ? AREA : converterType);
         setDateOperation(dateOperation == null ? DIFFERENCE_BETWEEN_DATES : dateOperation);
@@ -228,6 +227,12 @@ public class Calculator extends JFrame
         scientificPanel = new ScientificPanel();
         datePanel = new DatePanel();
         converterPanel = new ConverterPanel();
+        // Initialize base on panels that support it; each panel owns its own base concept
+        switch (calculatorView) {
+            case VIEW_PROGRAMMER -> programmerPanel.setCalculatorBase(resolvedBase);
+            case VIEW_SCIENTIFIC -> scientificPanel.setCalculatorBase(resolvedBase);
+            default -> {} // Basic, Date, Converter do not need external base initialization
+        }
         setCurrentPanel(switch (calculatorView) {
             case VIEW_BASIC -> basicPanel;
             case VIEW_PROGRAMMER -> programmerPanel;
@@ -1182,52 +1187,91 @@ public class Calculator extends JFrame
             confirm(this, LOGGER, "Not changing panels when the converterType is the same");
         } else {
             String currentValueInTextPane = getTextPaneValue();
-            LOGGER.debug("Current value in textPane: '{}'", currentValueInTextPane);
+            // Capture the source panel's base BEFORE switchPanels() changes calculatorView
+            final CalculatorBase sourceBase = getCalculatorBase();
+            LOGGER.debug("Current value in textPane: '{}' (sourceBase: {})", currentValueInTextPane, sourceBase);
             switch (updatedView) {
                 case VIEW_BASIC -> {
-                    //currentValueInTextPane = getTextPaneValue();
                     switchPanels(basicPanel, actionEvent);
-                    // TODO: Must only show number and appropriate operator
                     if (!currentValueInTextPane.isEmpty()) {
-                        if (isFractionalNumber(getValueWithoutAnyOperator(currentValueInTextPane))) {
+                        // Strip any trailing operator text to isolate the numeric part
+                        String numericPart = getValueWithoutAnyOperator(currentValueInTextPane);
+                        // Remove binary nibble-spacing (e.g. "0000 1011" → "00001011") and thousands delimiter
+                        numericPart = numericPart.replace(SPACE, EMPTY);
+                        numericPart = removeThousandsDelimiter(numericPart, getThousandsDelimiter());
+                        // Convert from source panel's base to BASE_DECIMAL for display in the Basic panel
+                        if (sourceBase != BASE_DECIMAL && !numericPart.isEmpty()) {
+                            numericPart = convertFromBaseToBase(sourceBase, BASE_DECIMAL, numericPart);
+                            LOGGER.debug("Converted '{}' from {} to decimal: '{}'", getValueWithoutAnyOperator(currentValueInTextPane), sourceBase, numericPart);
+                        }
+                        if (isFractionalNumber(numericPart)) {
                             buttonDecimal.setEnabled(false);
                         }
-                        /* TODO: Handle what happens if the currentValue = v[0] + programmerOperator
-                         * and we switch to Basic. Right now it just drops the operator but vP = 1
-                         * because we hit a programmerOperator. So vP needs to go back to 0??
-                         */
+                        // If the active operator exists but is not valid in the Basic panel (e.g. AND, OR, XOR),
+                        // discard it and reset the values position — the incomplete operation cannot be continued.
+                        if (isOperatorActive() && !getBasicPanelOperators().contains(getActiveOperator())) {
+                            LOGGER.debug("Discarding non-basic operator '{}' on switch to Basic panel", getActiveOperator());
+                            setActiveOperator(EMPTY);
+                            setValuesPosition(0);
+                            values[1] = EMPTY; // second operand was for the now-discarded operation
+                        }
                         if (isOperatorActive() && getBasicPanelOperators().contains(getActiveOperator())) {
-                            appendTextToPane(addThousandsDelimiter(currentValueInTextPane, getThousandsDelimiter()) + SPACE + getActiveOperator());
+                            appendTextToPane(addThousandsDelimiter(numericPart, getThousandsDelimiter()) + SPACE + getActiveOperator());
                         } else {
-                            appendTextToPane(addThousandsDelimiter(getValueWithoutAnyOperator(currentValueInTextPane), getThousandsDelimiter()));
+                            appendTextToPane(addThousandsDelimiter(numericPart, getThousandsDelimiter()));
                         }
                     }
                 }
                 case VIEW_PROGRAMMER -> {
+                    // After switchPanels, getCalculatorBase() returns the programmer panel's retained base
                     switchPanels(programmerPanel, actionEvent);
                     if (!currentValueInTextPane.isEmpty()) {
-                        if (isFractionalNumber(getValueWithoutAnyOperator(currentValueInTextPane))) {
+                        // Isolate the numeric part and strip formatting
+                        String numericPart = getValueWithoutAnyOperator(currentValueInTextPane);
+                        numericPart = numericPart.replace(SPACE, EMPTY);
+                        numericPart = removeThousandsDelimiter(numericPart, getThousandsDelimiter());
+                        // If the source panel was not decimal, normalise to decimal first
+                        if (sourceBase != BASE_DECIMAL && !numericPart.isEmpty()) {
+                            numericPart = convertFromBaseToBase(sourceBase, BASE_DECIMAL, numericPart);
+                            LOGGER.debug("Normalised '{}' from {} to decimal: '{}'", getValueWithoutAnyOperator(currentValueInTextPane), sourceBase, numericPart);
+                        }
+                        if (isFractionalNumber(numericPart)) {
                             buttonDecimal.setEnabled(false);
                         }
-                        // Adjust value from BASE_DECIMAL to current programmer base
-                        currentValueInTextPane = switch (calculatorBase) {
-                            case BASE_BINARY ->
-                                    convertFromBaseToBase(BASE_DECIMAL, BASE_BINARY, currentValueInTextPane);
-                            case BASE_OCTAL -> convertFromBaseToBase(BASE_DECIMAL, BASE_OCTAL, currentValueInTextPane);
-                            case BASE_HEXADECIMAL ->
-                                    convertFromBaseToBase(BASE_DECIMAL, BASE_HEXADECIMAL, currentValueInTextPane);
-                            default -> currentValueInTextPane;
-                        };
+                        // Convert decimal to the programmer panel's retained base
+                        final CalculatorBase targetBase = getCalculatorBase(); // VIEW_PROGRAMMER now
+                        if (targetBase != BASE_DECIMAL && !numericPart.isEmpty()) {
+                            numericPart = convertFromBaseToBase(BASE_DECIMAL, targetBase, numericPart);
+                            LOGGER.debug("Converted decimal to {}: '{}'", targetBase, numericPart);
+                        }
                         if (isOperatorActive() && getProgrammerPanelOperators().contains(getActiveOperator())) {
-                            programmerPanel.appendTextForProgrammerPanel(currentValueInTextPane + SPACE + getActiveOperator());
+                            programmerPanel.appendTextForProgrammerPanel(numericPart + SPACE + getActiveOperator());
                         } else {
-                            programmerPanel.appendTextForProgrammerPanel(currentValueInTextPane);
+                            programmerPanel.appendTextForProgrammerPanel(numericPart);
                         }
                     }
                 }
                 case VIEW_SCIENTIFIC -> {
-                    LOGGER.warn("Setup");
+                    // After switchPanels, getCalculatorBase() returns the scientific panel's retained base
                     switchPanels(scientificPanel, actionEvent);
+                    if (!currentValueInTextPane.isEmpty()) {
+                        // Isolate the numeric part and strip formatting
+                        String numericPart = getValueWithoutAnyOperator(currentValueInTextPane);
+                        numericPart = numericPart.replace(SPACE, EMPTY);
+                        numericPart = removeThousandsDelimiter(numericPart, getThousandsDelimiter());
+                        // Normalise from source base to decimal if required
+                        if (sourceBase != BASE_DECIMAL && !numericPart.isEmpty()) {
+                            numericPart = convertFromBaseToBase(sourceBase, BASE_DECIMAL, numericPart);
+                        }
+                        // Convert to the scientific panel's retained base
+                        final CalculatorBase targetBase = getCalculatorBase(); // VIEW_SCIENTIFIC now
+                        if (targetBase != BASE_DECIMAL && !numericPart.isEmpty()) {
+                            numericPart = convertFromBaseToBase(BASE_DECIMAL, targetBase, numericPart);
+                        }
+                        // TODO: Replace with scientificPanel-specific display method once panel is implemented
+                        LOGGER.warn("Scientific panel display – numericPart to show: '{}'", numericPart);
+                        appendTextToPane(numericPart);
+                    }
                 }
                 case VIEW_DATE -> {
                     switchPanels(datePanel, actionEvent);
@@ -1890,7 +1934,7 @@ public class Calculator extends JFrame
         }
 
         // Programmer Panel - handle special binary base logic
-        if (calculatorView == VIEW_PROGRAMMER && calculatorBase == BASE_BINARY) {
+        if (calculatorView == VIEW_PROGRAMMER && getCalculatorBase() == BASE_BINARY) {
             if (getValuesPosition() == 1 && values[1].isEmpty()) {
                 setValuesPosition(0);
             }
@@ -1939,7 +1983,7 @@ public class Calculator extends JFrame
         if (!endsWithOperator(value)) {
             String substringValue = value.substring(0, value.length() - 1);
             if (calculatorView == VIEW_BASIC ||
-               (calculatorView == VIEW_PROGRAMMER && calculatorBase == BASE_DECIMAL)) {
+               (calculatorView == VIEW_PROGRAMMER && getCalculatorBase() == BASE_DECIMAL)) {
                 appendTextToPane(addThousandsDelimiter(substringValue, getThousandsDelimiter()), true);
             } else {
                 appendTextToPane(substringValue, true);
@@ -2429,7 +2473,7 @@ public class Calculator extends JFrame
         }
         else if (BASE_OCTAL == getCalculatorBase())
         {
-            String converted = convertFromBaseToBase(calculatorBase, BASE_DECIMAL, textPaneValue);
+            String converted = convertFromBaseToBase(getCalculatorBase(), BASE_DECIMAL, textPaneValue);
             values[valuesPosition] = converted;
         }
         else if (BASE_DECIMAL == getCalculatorBase())
@@ -2437,9 +2481,9 @@ public class Calculator extends JFrame
             appendTextToPane(addThousandsDelimiter(textPaneValue, getThousandsDelimiter()));
             values[valuesPosition] = textPaneValue;
         }
-        else /* (HEXADECIMAL == calculator.getCalculatorBase()) */
+        else /* (HEXADECIMAL == getCalculatorBase()) */
         {
-            String converted = convertFromBaseToBase(calculatorBase, BASE_DECIMAL, textPaneValue);
+            String converted = convertFromBaseToBase(getCalculatorBase(), BASE_DECIMAL, textPaneValue);
             values[valuesPosition] = converted;
             appendTextToPane(textPaneValue);
         }
@@ -2497,7 +2541,7 @@ public class Calculator extends JFrame
     {
         String valueToNegate = getAppropriateValue();
         if (valueToNegate.isEmpty()) return valueToNegate;
-        if (calculatorBase != BASE_DECIMAL)
+        if (getCalculatorBase() != BASE_DECIMAL)
             valueToNegate = getValueAt();
         if (isNegativeNumber(valueToNegate)) {
             setNegativeNumber(false);
@@ -2522,6 +2566,7 @@ public class Calculator extends JFrame
             obtainingFirstNumber = true;
         }
         performDecimal(buttonChoice);
+        buttonDecimal.setEnabled(false); // deactivate button now that its active for this number
         writeHistory(buttonChoice, false);
         confirm(this, LOGGER, PRESSED + SPACE + buttonChoice);
     }
@@ -2546,7 +2591,6 @@ public class Calculator extends JFrame
             values[valuesPosition] = appropriateValue + buttonChoice;
             appendTextToPane(addThousandsDelimiter(values[valuesPosition], getThousandsDelimiter()));
         }
-        buttonDecimal.setEnabled(false); // deactivate button now that its active for this number
     }
 
     /**
@@ -2575,11 +2619,11 @@ public class Calculator extends JFrame
             String equation = getTextPaneValue();
             LOGGER.info("Performing Order of Operations on {}", equation);
             performOrderOfOperations();
-            String convertedToBase = convertFromBaseToBase(BASE_DECIMAL, calculatorBase, values[3]);
-            if (calculatorBase == BASE_BINARY)
+            String convertedToBase = convertFromBaseToBase(BASE_DECIMAL, getCalculatorBase(), values[3]);
+            if (getCalculatorBase() == BASE_BINARY)
                 convertedToBase = getProgrammerPanel().separateBits(convertedToBase);
             // TODO: Investigate logic. Separate from above but related to what is displayed
-            if (calculatorBase == BASE_DECIMAL)
+            if (getCalculatorBase() == BASE_DECIMAL)
                 appendTextToPane(addThousandsDelimiter(convertedToBase, getThousandsDelimiter()));
             else
                 appendTextToPane(convertedToBase);
@@ -2594,12 +2638,12 @@ public class Calculator extends JFrame
         {
             performOperation();
             if (!textPaneContainsBadText()){
-                String convertedToBase = convertFromBaseToBase(BASE_DECIMAL, calculatorBase, values[3]);
+                String convertedToBase = convertFromBaseToBase(BASE_DECIMAL, getCalculatorBase(), values[3]);
                 // TODO: Investigate logic. Checking bases suggests we are missing two cases
-                if (calculatorBase == BASE_BINARY)
+                if (getCalculatorBase() == BASE_BINARY)
                     convertedToBase = getProgrammerPanel().separateBits(convertedToBase);
                 // TODO: Investigate logic. Separate from above but related to what is displayed
-                if (calculatorBase == BASE_DECIMAL)
+                if (getCalculatorBase() == BASE_DECIMAL)
                     appendTextToPane(addThousandsDelimiter(convertedToBase, getThousandsDelimiter()));
                 else
                     appendTextToPane(convertedToBase);
@@ -2882,7 +2926,7 @@ public class Calculator extends JFrame
         String paneValue;
         if (message == null) {
             LOGGER.debug("no message");
-            if (BASE_DECIMAL == calculatorBase)
+            if (BASE_DECIMAL == getCalculatorBase())
                 paneValue = addThousandsDelimiter(getTextPaneValue(), getThousandsDelimiter());
             else
                 paneValue = getTextPaneValue();
@@ -3355,8 +3399,8 @@ public class Calculator extends JFrame
         if (valueToConvert.isEmpty()) return EMPTY;
         LOGGER.debug("Converting {} to {}", valueToConvert, BASE_DECIMAL.getValue());
         String base10Number = Integer.toString(Integer.parseInt(valueToConvert, getPreviousRadix()), 10);
-        LOGGER.debug("convert from({}) to({}) = {}", previousBase.getValue(), BASE_DECIMAL.getValue(), base10Number);
-        LOGGER.info("The number {} in base {} is {} in base 10", valueToConvert, previousBase.getRadix(), base10Number);
+        LOGGER.debug("convert from({}) to({}) = {}", getPreviousBase().getValue(), BASE_DECIMAL.getValue(), base10Number);
+        LOGGER.info("The number {} in base {} is {} in base 10", valueToConvert, getPreviousBase().getRadix(), base10Number);
         return base10Number;
     }
 
@@ -3513,7 +3557,7 @@ public class Calculator extends JFrame
      */
     public int getPreviousRadix()
     {
-        return getPreviousRadix(previousBase);
+        return getPreviousRadix(getPreviousBase());
     }
 
     /**
@@ -3605,9 +3649,9 @@ public class Calculator extends JFrame
     {
         String currentValue = EMPTY;
         try {
-            LOGGER.debug("calculatorBase: {}", calculatorBase);
+            LOGGER.debug("calculatorBase: {}", getCalculatorBase());
             String[] textPaneValue = textPane.getText().split(NEWLINE);
-            switch (calculatorBase) {
+            switch (getCalculatorBase()) {
                 case BASE_BINARY -> {
                     LOGGER.debug("calculatorByte: {}", calculatorByte);
                     switch (calculatorByte) {
@@ -4098,25 +4142,71 @@ public class Calculator extends JFrame
         LOGGER.debug("CalculatorView set to {}", calculatorView);
     }
 
+    /**
+     * Returns the current {@link CalculatorBase} for the active calculator panel.
+     * <ul>
+     *   <li>{@link calculator.entities.CalculatorView#VIEW_PROGRAMMER} – delegates to {@link ProgrammerPanel}</li>
+     *   <li>{@link calculator.entities.CalculatorView#VIEW_SCIENTIFIC} – delegates to {@link ScientificPanel}</li>
+     *   <li>All others – always {@link CalculatorBase#BASE_DECIMAL}</li>
+     * </ul>
+     *
+     * @return the active {@link CalculatorBase}
+     */
     public CalculatorBase getCalculatorBase()
     {
-        return calculatorBase;
+        return switch (calculatorView) {
+            case VIEW_PROGRAMMER -> programmerPanel.getCalculatorBase();
+            case VIEW_SCIENTIFIC -> scientificPanel.getCalculatorBase();
+            default -> BASE_DECIMAL;
+        };
     }
 
+    /**
+     * Sets the {@link CalculatorBase} on the panel that supports base changes.
+     * No-op for views that do not support base changes (Basic, Date, Converter).
+     *
+     * @param calculatorBase the base to set
+     */
     public void setCalculatorBase(CalculatorBase calculatorBase)
     {
-        this.calculatorBase = calculatorBase;
+        switch (calculatorView) {
+            case VIEW_PROGRAMMER -> programmerPanel.setCalculatorBase(calculatorBase);
+            case VIEW_SCIENTIFIC -> scientificPanel.setCalculatorBase(calculatorBase);
+            default -> LOGGER.debug("setCalculatorBase is not applicable for view {}", calculatorView);
+        }
         LOGGER.debug("CalculatorBase set to {}", calculatorBase);
     }
 
+    /**
+     * Returns the previous {@link CalculatorBase} for the active panel.
+     * Only {@link calculator.entities.CalculatorView#VIEW_PROGRAMMER} and
+     * {@link calculator.entities.CalculatorView#VIEW_SCIENTIFIC} maintain a previous base;
+     * all other views return {@link CalculatorBase#BASE_DECIMAL}.
+     *
+     * @return the previous {@link CalculatorBase}
+     */
     public CalculatorBase getPreviousBase()
     {
-        return previousBase;
+        return switch (calculatorView) {
+            case VIEW_PROGRAMMER -> programmerPanel.getPreviousBase();
+            case VIEW_SCIENTIFIC -> scientificPanel.getPreviousBase();
+            default -> BASE_DECIMAL;
+        };
     }
 
+    /**
+     * Sets the previous {@link CalculatorBase} on the panel that supports it.
+     * No-op for views that do not support base changes.
+     *
+     * @param previousBase the previous base to set
+     */
     public void setPreviousBase(CalculatorBase previousBase)
     {
-        this.previousBase = previousBase;
+        switch (calculatorView) {
+            case VIEW_PROGRAMMER -> programmerPanel.setPreviousBase(previousBase);
+            case VIEW_SCIENTIFIC -> scientificPanel.setPreviousBase(previousBase);
+            default -> LOGGER.debug("setPreviousBase is not applicable for view {}", calculatorView);
+        }
         LOGGER.debug("PreviousBase set to {}", previousBase);
     }
 
@@ -4232,9 +4322,9 @@ public class Calculator extends JFrame
         return pemdasIsActive;
     }
 
-    public boolean isDecimalPressed()
+    public boolean isDecimalEnabled()
     {
-        return !buttonDecimal.isEnabled();
+        return buttonDecimal.isEnabled();
     }
 
     public JMenu getStyleMenu()
