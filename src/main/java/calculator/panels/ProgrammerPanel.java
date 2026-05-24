@@ -132,20 +132,180 @@ public class ProgrammerPanel extends JPanel
      */
     private void setupHelpString()
     {
-        LOGGER.warn("Complete the Help string");
-        LOGGER.info("Setting up the help string for programmer panel");
+        LOGGER.debug("Setting up the help string for programmer panel");
         calculator.setHelpString("""
                 How to use the %s Calculator
-                
+
+                Using the basic operators:
+                Step 1. Enter the first number.
+                Step 2. Press a basic operator (%s, %s, %s, %s). The operator will be visible alongside the first number.
+                Step 3. Enter the second number.
+                Step 4. Push the Equals (%s) button to see the result.
+
                 Using the programmer operators:
-                Steps listed here...
-                
-                Using the function operators:
-                Steps listed here...
-                
+                Step 1. Enter the first number.
+                Step 2. Press a programmer operator (%s, %s, %s, %s, %s, %s, %s, %s, %s). The operator will be visible alongside the first number.
+                Step 3. Enter the second number.
+                Step 4. Push the Equals (%s) button to see the result.
+                Note: Attempting to use an operator without first entering a number will yield an error message '%s'.
+
                 Described below are how each button works from the top left down in detail.
+
+                MemoryStore: %s
+                Pressing this button will save the current value in the textPane to the calculators memory.
+                You can save up to %d different numbers in memory.
+                The memoryPosition starts at 0 and goes to 9. Once you save a number, the position will increment by 1.
+                While no memories are saved, the other memory buttons will be disabled. If all slots are full, you will begin to overwrite values starting at position 0.
+
+                MemoryClear: %s
+                Pressing this button will clear the value in memory, starting from position 0, and increment over all positions until all memories are cleared.
+
+                MemoryRecall: %s
+                Pressing this button will recall the first value saved in memory, starting from position 0, and increment over all values.
+                Once the last number is reached, it starts over.
+
+                MemoryAdd: %s
+                Pressing this button will add the current value in the textPane to the previously saved value.
+
+                MemorySubtract: %s
+                Pressing this button will subtract the current value in the textPane to the previously saved value.
+
+                History: %s/%s
+                Pressing this button will display the history panel. The icon will display an arrow pointing up when the history panel is open.
+                Pressing the button again will change the icon back to a downward pointing arrow and hide the history panel.
+                The history panel shows all button actions which are correctly performed. For example, if you press the %s button (%s), with
+                no value in the text pane, history will not be recorded since the operation was not performed.
+
+                LeftShift: %s
+                Pressing this button will shift the bits of the current value to the left by one position.
+
+                RightShift: %s
+                Pressing this button will shift the bits of the current value to the right by one position.
+
+                OR: %s
+                Pressing this button will perform a bitwise OR operation between the first and second numbers.
+
+                XOR: %s
+                Pressing this button will perform a bitwise exclusive OR (XOR) operation between the first and second numbers.
+
+                NOT: %s
+                Pressing this button will perform a bitwise NOT operation on the current value, inverting all its bits.
+
+                AND: %s
+                Pressing this button will perform a bitwise AND operation between the first and second numbers.
+
+                Shift: %s
+                Pressing this button toggles the shift state, enabling alternate functions for certain buttons.
+
+                Modulus: %s
+                Pressing this button will perform the modulus operation, returning the remainder after dividing the first number by the second.
+
+                ClearEntry: %s
+                Pressing this button will clear the value in textPane, the stored value, and any main basic operators pushed if still obtaining the first number.
+                If the second number is currently being obtained, only the textPane will clear. You will still have your first number available.
+
+                Clear: %s
+                Pressing this button will clear the value presented in the textPane, replace it with 0, and clear all values, memory values, and copied values.
+                The 0 placed in the textPane is the indicator to state that everything is starting over.
+
+                Delete: %s
+                Pressing this button will remove the right most value from the textPane until the entire number is gone.
+                It will only remove a single value, so 15.2 will become 15., allowing for exact replacement or ultimately deleting the entire value.
+
+                Divide: %s
+                Pressing this button will append the %s sign to the value in the textPane, or a message '%s', if no value is available in the textPane.
+
+                Hexadecimal digits: %s %s %s %s %s %s
+                These buttons are enabled only when the calculator is in hexadecimal (base 16) mode.
+                Pressing one will append that hex digit to the current value in the textPane.
+
+                Numbers: %s %s %s %s %s %s %s %s %s %s
+                Pressing a number button will place that value in the textPane.
+
+                Multiply: %s
+                Pressing this button will append the %s sign to the value in the textPane, or a message '%s', if no value is available in the textPane.
+
+                Subtract: %s
+                Pressing this button will append the %s sign to the value in the the textPane. If you press the subtract button before entering a number,
+                that number will become negative.
+
+                Addition: %s
+                Pressing this button will append the %s sign to the value in the textPane, or a message '%s', if no value is available in the textPane.
+
+                LeftParenthesis: %s
+                Pressing this button will append a left parenthesis to the textPane, used for grouping expressions. It will also add a closing parenthesis
+                as a convenience to ensure no mismatched parentheses, but the closing parenthesis will only be added if there is not already a closing
+                parenthesis at the end of the current value in the textPane.
+
+                RightParenthesis: %s
+                Pressing this button will append a right parenthesis to the textPane, closing a grouped expression. The cursor will now be to the right of the closing parenthesis.
+
+                Negate: %s
+                Pressing this button will negate the current number. If the current number is already negative, it will make it positive.
+
+                Dot: %s
+                Pressing this button will append the %s symbol to the value in the textPane. Once pressed the button will be disabled until an operator is pressed, unless the result includes the symbol.
+                If the %s button is pressed or present in the textPane, this button will be disabled. Pressing the %s button before any number entry will add a zero before the dot.
+
+                Equals: %s
+                Pressing this button will perform the operation chosen or nothing if no operator was pressed.
+
+                The remaining menu options are described below, read left to right.
+
+                %s:
+                Choosing a new Style will affect how you see the Calculator. The choices are dependent on your operating system.
+
+                %s:
+                Here you can change the type of Calculator to use.
+
+                %s:
+                Copy: Selecting Copy will copy the current value in the textPane. Copy your value and use it anywhere.
+                Paste: Selecting Paste will only paste the last copied from the Calculator value into the textPane.
+                Clear History: Clears the history panel.
+                Show Memories: Displays all the currently stored memories in the history panel.
+                %s: Allows you to change the thousands delimiter shown in the textPane.
+
+                %s:
+                View Help: Describes how to use the currently selected view.
+                About Calculator: will describe the current version and licensing information about the Calculator.
                 """
-                .formatted(VIEW_PROGRAMMER.getView()));
+                .formatted(VIEW_PROGRAMMER.getView(),
+                        ADDITION, SUBTRACTION, MULTIPLICATION, DIVISION, EQUALS, // Basic Operators
+                        LSH, RSH, OR, XOR, NOT, AND, MODULUS, ROL, ROR, EQUALS, // Programmer Operators
+                        ENTER_A_NUMBER,
+                        MEMORY_STORE, calculator.getMemoryValues().length, // MemoryStore
+                        MEMORY_CLEAR,
+                        MEMORY_RECALL,
+                        MEMORY_ADD,
+                        MEMORY_SUBTRACT,
+                        HISTORY_CLOSED, HISTORY_OPEN, MODULUS, MODULUS, // H▼, H▲, example button, example label
+                        LSH,  // LeftShift
+                        RSH,  // RightShift
+                        OR,   // OR
+                        XOR,  // XOR
+                        NOT,  // NOT
+                        AND,  // AND
+                        SHIFT,    // Shift toggle
+                        MODULUS,  // Modulus
+                        CLEAR_ENTRY,
+                        CLEAR,
+                        DELETE,
+                        DIVISION, DIVISION, ENTER_A_NUMBER,
+                        A, B, C, D, E, F, // Hex digits
+                        ZERO, ONE, TWO, THREE, FOUR, FIVE,
+                        SIX, SEVEN, EIGHT, NINE,
+                        MULTIPLICATION, MULTIPLICATION, ENTER_A_NUMBER,
+                        SUBTRACTION, SUBTRACTION,
+                        ADDITION, ADDITION, ENTER_A_NUMBER,
+                        LEFT_PARENTHESIS,
+                        RIGHT_PARENTHESIS,
+                        NEGATE,
+                        DECIMAL, DECIMAL, DECIMAL, DECIMAL,
+                        EQUALS,
+                        calculator.getStyleMenu().getName(),
+                        calculator.getViewMenu().getName(),
+                        calculator.getEditMenu().getName(), calculator.getEditMenu().getItem(4).getName(),
+                        calculator.getHelpMenu().getName()));
         calculator.updateShowHelp();
     }
 
