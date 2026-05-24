@@ -280,6 +280,56 @@ class ProgrammerPanelTest extends TestParent
         );
     }
 
+    /* Programmer Binary Operators After Equals */
+    @ParameterizedTest(name = "Test {0} button after previous = result uses textPane value as first operand")
+    @DisplayName("Programmer binary operators after = should move textPane result to values[0]")
+    @MethodSource("programmerBinaryOperatorAfterEqualsResultCases")
+    void testProgrammerBinaryOperatorAfterEqualsResult(String operator, String secondNumber, String expectedResult)
+    {
+        when(actionEvent.getActionCommand())
+                .thenReturn(ONE)
+                .thenReturn(ADDITION)
+                .thenReturn(TWO)
+                .thenReturn(EQUALS)
+                .thenReturn(operator)
+                .thenReturn(secondNumber)
+                .thenReturn(EQUALS);
+
+        // 1 + 2 = 3 (all values cleared by resetValues after =)
+        calculator.performNumberButtonAction(actionEvent);
+        calculator.performAddButtonAction(actionEvent);
+        calculator.performNumberButtonAction(actionEvent);
+        calculator.performEqualsButtonAction(actionEvent);
+        assertEquals(THREE, calculator.getTextPaneValue(), "textPane should show 3 after 1 + 2 =");
+        assertEquals(EMPTY, calculator.getValues()[0], "values[0] should be empty after =");
+
+        // Press the programmer binary operator — the bug was here
+        performNextOperatorAction(calculator, actionEvent, LOGGER, operator);
+        assertEquals(THREE + SPACE + operator, calculator.getTextPaneValue(),
+                "textPane should show result + operator after pressing " + operator);
+        assertEquals(THREE, calculator.getValues()[0],
+                "values[0] should be 3 (from textPane) after pressing " + operator);
+        assertEquals(EMPTY, calculator.getValues()[3],
+                "values[3] should be EMPTY after pressing " + operator);
+        assertEquals(EMPTY, calculator.getValues()[1],
+                "values[1] should be EMPTY after pressing " + operator);
+
+        // Complete the operation with a second number and equals
+        calculator.performNumberButtonAction(actionEvent);
+        calculator.performEqualsButtonAction(actionEvent);
+        assertEquals(expectedResult, calculator.getTextPaneValue(),
+                "Final result not as expected for 3 " + operator + " " + secondNumber);
+    }
+
+    private static Stream<Arguments> programmerBinaryOperatorAfterEqualsResultCases()
+    {
+        return Stream.of(
+                Arguments.of(OR, FIVE, SEVEN),  // 3 OR 5  = 7  (011 | 101 = 111)
+                Arguments.of(AND, SIX, TWO),    // 3 AND 6 = 2  (011 & 110 = 010)
+                Arguments.of(XOR, FIVE, SIX)    // 3 XOR 5 = 6  (011 ^ 101 = 110)
+        );
+    }
+
     // TODO: Place these single tests within their corresponding Parameterized test.
     @Test
     @DisplayName("Test OR with negative decimal and positive decimal")

@@ -915,9 +915,9 @@ public class ProgrammerPanel extends JPanel
             else if (!calculator.getTextPaneValue().isBlank() && calculator.getValueAt(0).isBlank()) {
                 logEmptyValue(buttonChoice, calculator, LOGGER);
                 LOGGER.info("Setting values[0] to textPane value");
+                calculator.getValues()[2] = buttonChoice;
                 calculator.appendTextToPane(calculator.getTextPaneValue() + SPACE + buttonChoice, true);
                 calculator.writeHistory(buttonChoice, true);
-                calculator.getValues()[2] = buttonChoice;
                 calculator.setObtainingFirstNumber(false);
                 calculator.setValuesPosition(1);
                 confirm(calculator, LOGGER, pressedButton(buttonChoice));
@@ -966,7 +966,7 @@ public class ProgrammerPanel extends JPanel
         if (calculator.textPaneContainsBadText()) {
             confirm(calculator, LOGGER, "Cannot perform " + XOR);
         }
-        else if (textPaneValue.isEmpty() || calculator.getValues()[0].isEmpty())
+        else if (textPaneValue.isEmpty())
         {
             calculator.appendTextToPane(ENTER_A_NUMBER);
             confirm(calculator, LOGGER, "Cannot perform " + XOR + " operation");
@@ -980,6 +980,14 @@ public class ProgrammerPanel extends JPanel
         else if (calculator.textPaneContainsEqualLeftAndRightParentheses())
         {
             calculator.appendTextToPane(textPaneValue + SPACE + buttonChoice);
+        }
+        // textPane has a value (e.g. result of previous =) but values[0] was cleared by resetValues
+        else if (!textPaneValue.isBlank() && calculator.getValueAt(0).isBlank()) {
+            calculator.setActiveOperator(XOR);
+            calculator.appendTextToPane(calculator.getTextPaneValue() + SPACE + buttonChoice, true);
+            calculator.writeHistory(buttonChoice, true);
+            calculator.finishedObtainingFirstNumber(true);
+            confirm(calculator, LOGGER, pressedButton(buttonChoice));
         }
         // if v[0] is set, v[1] is not, and we have not pushed Xor yet
         else if (!calculator.getValues()[2].equals(XOR) && !calculator.getValues()[0].isEmpty() && calculator.getValues()[1].isEmpty()) {
@@ -1080,7 +1088,8 @@ public class ProgrammerPanel extends JPanel
         if (calculator.textPaneContainsBadText()) {
             confirm(calculator, LOGGER, cannotPerformOperation(AND));
         }
-        else if (calculator.getValueAt().isEmpty()) {
+        else if (calculator.getValueAt().isEmpty() &&
+                 (calculator.getValuesPosition() != 0 || calculator.getTextPaneValue().isBlank())) {
             calculator.appendTextToPane(ENTER_A_NUMBER);
             confirm(calculator, LOGGER, cannotPerformOperation(AND));
         }
@@ -1123,9 +1132,9 @@ public class ProgrammerPanel extends JPanel
             else if (!calculator.getTextPaneValue().isBlank() && calculator.getValueAt(0).isBlank()) {
                 logEmptyValue(buttonChoice, calculator, LOGGER);
                 LOGGER.info("Setting values[0] to textPane value");
+                calculator.getValues()[2] = buttonChoice;
                 calculator.appendTextToPane(calculator.getTextPaneValue() + SPACE + buttonChoice, true);
                 calculator.writeHistory(buttonChoice, true);
-                calculator.getValues()[2] = buttonChoice;
                 calculator.setObtainingFirstNumber(false);
                 calculator.setValuesPosition(1);
                 confirm(calculator, LOGGER, pressedButton(buttonChoice));
