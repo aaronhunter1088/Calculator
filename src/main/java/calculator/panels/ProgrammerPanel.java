@@ -560,12 +560,16 @@ public class ProgrammerPanel extends JPanel
      */
     public String displayByteAndBase()
     {
+        String byteToDisplay = calculator != null ?
+                calculator.getCalculatorByte().getValue() : BYTE_BYTE.getValue();
+        String baseToDisplay = calculator != null ?
+                calculator.getCalculatorBase().getValue() : BASE_DECIMAL.getValue();
         return """
                 %s  %s
                 """
             .formatted(
-                    BYTE_BYTE.getValue(),
-                    BASE_DECIMAL.getValue()
+                    byteToDisplay,
+                    baseToDisplay
             );
     }
 
@@ -1377,7 +1381,7 @@ public class ProgrammerPanel extends JPanel
             case BASE_OCTAL -> {
                 calculator.setPreviousBase(BASE_OCTAL);
                 calculator.setCalculatorBase(BASE_DECIMAL);
-                converted = calculator.convertValueToDecimal(currentValue).toUpperCase();
+                converted = calculator.getValueAt();
             }
             case BASE_DECIMAL -> {
                 calculator.setPreviousBase(BASE_DECIMAL);
