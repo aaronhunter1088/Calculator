@@ -2954,7 +2954,7 @@ public class Calculator extends JFrame
             LOGGER.debug("with a specific message: {}", message);
             paneValue = SPACE + message;
         }
-        if (addButtonChoiceToEnd) {
+        if (addButtonChoiceToEnd && !paneValue.endsWith(buttonChoice)) {
             paneValue += SPACE + buttonChoice;
         }
         var currentHistoryText = getHistoryTextPane().getText();
