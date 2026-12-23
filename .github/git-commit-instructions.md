@@ -6,7 +6,7 @@ Format:
 - <type>: <summary>
 
 Types:
-- feat: A new feature
+- feature: A new feature
 - fix: A bug fix
 
 Summary:
@@ -18,5 +18,5 @@ Rules for Summary Line:
 - Focus on what was changed or introduced and why, rather than how
 
 Examples:
-feat: add hexadecimal conversion support
+feature: add hexadecimal conversion support
 fix: prevent divide by zero exception

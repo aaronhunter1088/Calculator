@@ -245,6 +245,9 @@ public class Calculator extends JFrame
         memoryPanel.setName("MemoryPanel");
         setButtonsPanel(new JPanel(new GridBagLayout()));
         buttonsPanel.setName("ButtonsPanel");
+        createTextPane();
+        setupTextPane();
+        createHistoryTextPane();
         setupHistoryTextPane();
         setupPreferences(); // must happen before menubar
         configureMenuBar();
@@ -369,17 +372,25 @@ public class Calculator extends JFrame
     }
 
     /**
-     * The main method to set up the textPane
+     * Create the text pane and history text pane.
      */
-    public void setupTextPane()
+    public void createTextPane()
     {
-        LOGGER.debug("Configuring textPane...");
+        LOGGER.debug("Creating textPane...");
         if (textPane == null) {
             setTextPane(new JTextPane());
             textPane.setName("TextPane");
         } else {
             textPane.setText(EMPTY);
         }
+    }
+
+    /**
+     * The main method to set up the textPane
+     */
+    public void setupTextPane()
+    {
+        LOGGER.debug("Configuring textPane...");
         if (calculatorView == VIEW_BASIC) {
             SimpleAttributeSet attribs = new SimpleAttributeSet();
             StyleConstants.setAlignment(attribs, StyleConstants.ALIGN_RIGHT);
@@ -392,6 +403,7 @@ public class Calculator extends JFrame
                     values[valuesPosition] + NEWLINE
             };
             String[] alignmentStyles = {"alignLeft", "alignRight"};
+            textPane.setText(EMPTY);
             StyledDocument doc = textPane.getStyledDocument();
             // Styles
             Style regular = doc.addStyle("regular", StyleContext.getDefaultStyleContext().getStyle(StyleContext.DEFAULT_STYLE));
@@ -438,13 +450,22 @@ public class Calculator extends JFrame
         LOGGER.debug("TextPane configured");
     }
 
+    public void createHistoryTextPane()
+    {
+        LOGGER.debug("Creating historyTextPane...");
+        if (historyTextPane == null) {
+            historyTextPane = new JTextPane();
+            historyTextPane.setName("HistoryTextPane");
+        } else {
+            historyTextPane.setText(EMPTY);
+        }
+    }
+
     /**
      * The main method to set up the History Panel
      */
     public void setupHistoryTextPane()
     {
-        historyTextPane = new JTextPane();
-        historyTextPane.setName("HistoryTextPane");
         LOGGER.debug("Configuring History TextPane...");
         SimpleAttributeSet attribs = new SimpleAttributeSet();
         StyleConstants.setAlignment(attribs, StyleConstants.ALIGN_RIGHT);
@@ -1503,7 +1524,6 @@ public class Calculator extends JFrame
             p.load(is);
             version = p.getProperty("finalName").split("-")[1];
         }
-        // String osName = System.getProperty("os.name"); TODO: Check out. There are lots of specific options
         catch (IOException | NullPointerException e) {
             logException(e, LOGGER);
         }
@@ -1516,13 +1536,13 @@ public class Calculator extends JFrame
                 countries/regions.
                 <br><br>
                 This product is licensed under the License Terms to:<br>
-                Michael Ball<br>
-                Github: https://github.com/aaronhunter1088/Calculator</html>
+                Michael Ball (Aaron Hunter)<br>
+                GitHub: https://github.com/aaronhunter1088/Calculator</html>
                 """
                 .formatted(computerText,
                         version,
                         LocalDate.now().getYear(),
-                        "Your OS");
+                        computerText);
     }
 
     /**

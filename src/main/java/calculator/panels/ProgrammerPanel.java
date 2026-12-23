@@ -390,11 +390,11 @@ public class ProgrammerPanel extends JPanel
 
         buttonLeftParenthesis.setName(LEFT_PARENTHESIS);
         buttonLeftParenthesis.addActionListener(this::performLeftParenthesisButtonAction);
-        LOGGER.warn("Right Parenthesis button needs to be configured");
+        LOGGER.debug("Right Parenthesis button configured");
 
         buttonRightParenthesis.setName(RIGHT_PARENTHESIS);
         buttonRightParenthesis.addActionListener(this::performRightParenthesisButtonAction);
-        LOGGER.warn("Right Parenthesis button needs to be configured");
+        LOGGER.debug("Right Parenthesis button configured");
 
         buttonRotateLeft.setName(ROL);
         buttonRotateLeft.addActionListener(this::performRotateLeftButtonAction);
@@ -563,10 +563,10 @@ public class ProgrammerPanel extends JPanel
         return """
                 %s  %s
                 """
-                .formatted(
-                        calculator.getCalculatorByte().getValue(),
-                        calculator.getCalculatorBase().getValue()
-                );
+            .formatted(
+                    BYTE_BYTE.getValue(),
+                    BASE_DECIMAL.getValue()
+            );
     }
 
     /**
