@@ -801,7 +801,7 @@ class CalculatorTests extends TestParent
         assertTrue(calculator.values[2].isEmpty(), "Expected operator to be blank");
         assertTrue(calculator.values[3].isEmpty(), "Expected result to be blank");
         assertFalse(calculator.negativeNumber(), "Expected isNegativeNumber to be false");
-        assertFalse(calculator.isDecimalPressed(), "Expected decimalPressed to be false");
+        assertFalse(calculator.isDecimalEnabled(), "Expected decimalPressed to be false");
     }
 
     @ParameterizedTest

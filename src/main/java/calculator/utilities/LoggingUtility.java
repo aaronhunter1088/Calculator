@@ -53,43 +53,56 @@ public class LoggingUtility
                     }
                 }
                 // print out all operators' status versus only the active ones
-                if (logger.isDebugEnabled()) {
-                    if (calculator.isMemoryValuesEmpty()) {
-                        logger.debug("no memories stored!");
-                    } else {
+                boolean isDebug = logger.isDebugEnabled();
+
+                // Log memory values
+                if (calculator.isMemoryValuesEmpty()) {
+                    if (isDebug) logger.debug("no memories stored!");
+                    else logger.info("no memories stored!");
+                } else {
+                    if (isDebug) {
                         logger.debug("memoryPosition: {}", calculator.getMemoryPosition());
                         logger.debug("memoryRecallPosition: {}", calculator.getMemoryRecallPosition());
-                        for (int i = 0; i < calculator.getMemoryPosition(); i++) {
-                            logger.debug("memories[{}]: {}", i, calculator.getMemoryValues()[i]);
-                        }
+                    } else {
+                        logger.info("memoryPosition: {}", calculator.getMemoryPosition());
+                        logger.info("memoryRecallPosition: {}", calculator.getMemoryRecallPosition());
                     }
+                    for (int i = 0; i < calculator.getMemoryPosition(); i++) {
+                        if (isDebug) logger.debug("memories[{}]: {}", i, calculator.getMemoryValues()[i]);
+                        else logger.info("memories[{}]: {}", i, calculator.getMemoryValues()[i]);
+                    }
+                }
+
+                // Log calculator values
+                if (isDebug) {
                     logger.debug("values[0]: '{}'", calculator.getValues()[0]); // first number
                     logger.debug("values[1]: '{}'", calculator.getValues()[1]); // second number
                     logger.debug("values[2]: '{}'", calculator.getValues()[2]); // operator
                     logger.debug("values[3]: '{}'", calculator.getValues()[3]); // result
-                    logger.debug("valuesPosition: {}", calculator.getValuesPosition());
-                    logger.debug("obtaining first number: {}", calculator.isObtainingFirstNumber() ? YES.toLowerCase() : NO.toLowerCase());
-                    logger.debug("is dot enabled: {}", calculator.isDecimalPressed() ? YES.toLowerCase() : NO.toLowerCase());
-                    logger.debug("is value: '{}' negative?: {}", calculator.getValueAt(), (CalculatorUtility.isNegativeNumber(calculator.getValueAt()) || calculator.negativeNumber()) ? YES.toLowerCase() : NO.toLowerCase());
                 } else {
-                    if (calculator.isMemoryValuesEmpty()) {
-                        logger.info("no memories stored!");
-                    } else {
-                        logger.info("memoryPosition: {}", calculator.getMemoryPosition());
-                        logger.info("memoryRecallPosition: {}", calculator.getMemoryRecallPosition());
-                        for (int i = 0; i < calculator.getMemoryPosition(); i++) {
-                            logger.info("memories[{}]: {}", i, calculator.getMemoryValues()[i]);
-                        }
-                    }
                     for (int i = 0; i <= calculator.getValuesPosition(); i++) {
                         logger.info("values[{}]: '{}'", i, calculator.getValues()[i]);
                     }
                     if (!calculator.getValues()[2].isEmpty()) logger.info("values[2]: '{}'", calculator.getValueAt(2));
                     if (!calculator.getValues()[3].isEmpty()) logger.info("values[3]: '{}'", calculator.getValueAt(3));
+                }
+
+                // Log calculator state
+                String currentValue = calculator.getValueAt();
+                boolean isNegative = isDebug
+                    ? (CalculatorUtility.isNegativeNumber(currentValue) || calculator.negativeNumber())
+                    : CalculatorUtility.isNegativeNumber(currentValue);
+
+                if (isDebug) {
+                    logger.debug("valuesPosition: {}", calculator.getValuesPosition());
+                    logger.debug("obtaining first number: {}", calculator.isObtainingFirstNumber() ? YES.toLowerCase() : NO.toLowerCase());
+                    logger.debug("is dot clickable: {}", calculator.isDecimalEnabled() ? YES.toLowerCase() : NO.toLowerCase());
+                    logger.debug("is value: '{}' negative?: {}", currentValue, isNegative ? YES.toLowerCase() : NO.toLowerCase());
+                } else {
                     logger.info("valuesPosition: {}", calculator.getValuesPosition());
                     logger.info("obtaining first number: {}", calculator.isObtainingFirstNumber() ? YES.toLowerCase() : NO.toLowerCase());
-                    logger.info("is dot enabled: {}", calculator.isDecimalPressed() ? YES.toLowerCase() : NO.toLowerCase());
-                    logger.info("is value: '{}' negative?: {}", calculator.getValueAt(), CalculatorUtility.isNegativeNumber(calculator.getValueAt()) ? YES.toLowerCase() : NO.toLowerCase());
+                    logger.info("is dot clickable: {}", calculator.isDecimalEnabled() ? YES.toLowerCase() : NO.toLowerCase());
+                    logger.info("is value: '{}' negative?: {}", currentValue, isNegative ? YES.toLowerCase() : NO.toLowerCase());
                 }
             }
             case VIEW_SCIENTIFIC -> {

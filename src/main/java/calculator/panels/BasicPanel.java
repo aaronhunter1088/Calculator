@@ -1,6 +1,7 @@
 package calculator.panels;
 
 import calculator.entities.Calculator;
+import calculator.entities.CalculatorBase;
 import calculator.utilities.CalculatorUtility;
 import calculator.entities.Texts;
 import org.apache.logging.log4j.LogManager;
@@ -502,6 +503,17 @@ public class BasicPanel extends JPanel
     }
 
     /**************** GETTERS ****************/
+    /**
+     * Returns the {@link CalculatorBase} for the BasicPanel.
+     * The Basic calculator always operates in base 10 (decimal).
+     *
+     * @return {@link CalculatorBase#BASE_DECIMAL}
+     */
+    public CalculatorBase getCalculatorBase()
+    {
+        return CalculatorBase.BASE_DECIMAL;
+    }
+
     public Calculator getCalculator()
     {
         return calculator;

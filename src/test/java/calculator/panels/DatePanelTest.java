@@ -75,14 +75,12 @@ class DatePanelTest
     @AfterEach
     void afterEach() throws InterruptedException, InvocationTargetException
     {
-        for (Calculator calculator : java.util.List.of(calculator)) {
-            LOGGER.info("Test complete. Closing the calculator...");
-            EventQueue.invokeAndWait(() -> {
-                calculator.setVisible(false);
-                calculator.dispose();
-            });
-            assertFalse(calculator.isVisible());
-        }
+        LOGGER.info("Test complete. Closing the calculator...");
+        EventQueue.invokeAndWait(() -> {
+            calculator.setVisible(false);
+            calculator.dispose();
+        });
+        assertFalse(calculator.isVisible());
     }
 
     @Test

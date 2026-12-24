@@ -1,6 +1,7 @@
 package calculator.panels;
 
 import calculator.entities.Calculator;
+import calculator.entities.CalculatorBase;
 import calculator.utilities.CalculatorUtility;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -62,6 +63,8 @@ public class ProgrammerPanel extends JPanel
     protected JPanel programmerPanel;
     protected boolean isShiftPressed, isInitialized;
     protected int leftParenthesisClickCount, rightParenthesisClickCount;
+    private CalculatorBase calculatorBase = BASE_DECIMAL;
+    private CalculatorBase previousBase = null;
 
     /* CONSTRUCTORS */
     /**
@@ -129,20 +132,180 @@ public class ProgrammerPanel extends JPanel
      */
     private void setupHelpString()
     {
-        LOGGER.warn("Complete the Help string");
-        LOGGER.info("Setting up the help string for programmer panel");
+        LOGGER.debug("Setting up the help string for programmer panel");
         calculator.setHelpString("""
                 How to use the %s Calculator
-                
+
+                Using the basic operators:
+                Step 1. Enter the first number.
+                Step 2. Press a basic operator (%s, %s, %s, %s). The operator will be visible alongside the first number.
+                Step 3. Enter the second number.
+                Step 4. Push the Equals (%s) button to see the result.
+
                 Using the programmer operators:
-                Steps listed here...
-                
-                Using the function operators:
-                Steps listed here...
-                
+                Step 1. Enter the first number.
+                Step 2. Press a programmer operator (%s, %s, %s, %s, %s, %s, %s, %s, %s). The operator will be visible alongside the first number.
+                Step 3. Enter the second number.
+                Step 4. Push the Equals (%s) button to see the result.
+                Note: Attempting to use an operator without first entering a number will yield an error message '%s'.
+
                 Described below are how each button works from the top left down in detail.
+
+                MemoryStore: %s
+                Pressing this button will save the current value in the textPane to the calculators memory.
+                You can save up to %d different numbers in memory.
+                The memoryPosition starts at 0 and goes to 9. Once you save a number, the position will increment by 1.
+                While no memories are saved, the other memory buttons will be disabled. If all slots are full, you will begin to overwrite values starting at position 0.
+
+                MemoryClear: %s
+                Pressing this button will clear the value in memory, starting from position 0, and increment over all positions until all memories are cleared.
+
+                MemoryRecall: %s
+                Pressing this button will recall the first value saved in memory, starting from position 0, and increment over all values.
+                Once the last number is reached, it starts over.
+
+                MemoryAdd: %s
+                Pressing this button will add the current value in the textPane to the previously saved value.
+
+                MemorySubtract: %s
+                Pressing this button will subtract the current value in the textPane to the previously saved value.
+
+                History: %s/%s
+                Pressing this button will display the history panel. The icon will display an arrow pointing up when the history panel is open.
+                Pressing the button again will change the icon back to a downward pointing arrow and hide the history panel.
+                The history panel shows all button actions which are correctly performed. For example, if you press the %s button (%s), with
+                no value in the text pane, history will not be recorded since the operation was not performed.
+
+                LeftShift: %s
+                Pressing this button will shift the bits of the current value to the left by one position.
+
+                RightShift: %s
+                Pressing this button will shift the bits of the current value to the right by one position.
+
+                OR: %s
+                Pressing this button will perform a bitwise OR operation between the first and second numbers.
+
+                XOR: %s
+                Pressing this button will perform a bitwise exclusive OR (XOR) operation between the first and second numbers.
+
+                NOT: %s
+                Pressing this button will perform a bitwise NOT operation on the current value, inverting all its bits.
+
+                AND: %s
+                Pressing this button will perform a bitwise AND operation between the first and second numbers.
+
+                Shift: %s
+                Pressing this button toggles the shift state, enabling alternate functions for certain buttons.
+
+                Modulus: %s
+                Pressing this button will perform the modulus operation, returning the remainder after dividing the first number by the second.
+
+                ClearEntry: %s
+                Pressing this button will clear the value in textPane, the stored value, and any main basic operators pushed if still obtaining the first number.
+                If the second number is currently being obtained, only the textPane will clear. You will still have your first number available.
+
+                Clear: %s
+                Pressing this button will clear the value presented in the textPane, replace it with 0, and clear all values, memory values, and copied values.
+                The 0 placed in the textPane is the indicator to state that everything is starting over.
+
+                Delete: %s
+                Pressing this button will remove the right most value from the textPane until the entire number is gone.
+                It will only remove a single value, so 15.2 will become 15., allowing for exact replacement or ultimately deleting the entire value.
+
+                Divide: %s
+                Pressing this button will append the %s sign to the value in the textPane, or a message '%s', if no value is available in the textPane.
+
+                Hexadecimal digits: %s %s %s %s %s %s
+                These buttons are enabled only when the calculator is in hexadecimal (base 16) mode.
+                Pressing one will append that hex digit to the current value in the textPane.
+
+                Numbers: %s %s %s %s %s %s %s %s %s %s
+                Pressing a number button will place that value in the textPane.
+
+                Multiply: %s
+                Pressing this button will append the %s sign to the value in the textPane, or a message '%s', if no value is available in the textPane.
+
+                Subtract: %s
+                Pressing this button will append the %s sign to the value in the the textPane. If you press the subtract button before entering a number,
+                that number will become negative.
+
+                Addition: %s
+                Pressing this button will append the %s sign to the value in the textPane, or a message '%s', if no value is available in the textPane.
+
+                LeftParenthesis: %s
+                Pressing this button will append a left parenthesis to the textPane, used for grouping expressions. It will also add a closing parenthesis
+                as a convenience to ensure no mismatched parentheses, but the closing parenthesis will only be added if there is not already a closing
+                parenthesis at the end of the current value in the textPane.
+
+                RightParenthesis: %s
+                Pressing this button will append a right parenthesis to the textPane, closing a grouped expression. The cursor will now be to the right of the closing parenthesis.
+
+                Negate: %s
+                Pressing this button will negate the current number. If the current number is already negative, it will make it positive.
+
+                Dot: %s
+                Pressing this button will append the %s symbol to the value in the textPane. Once pressed the button will be disabled until an operator is pressed, unless the result includes the symbol.
+                If the %s button is pressed or present in the textPane, this button will be disabled. Pressing the %s button before any number entry will add a zero before the dot.
+
+                Equals: %s
+                Pressing this button will perform the operation chosen or nothing if no operator was pressed.
+
+                The remaining menu options are described below, read left to right.
+
+                %s:
+                Choosing a new Style will affect how you see the Calculator. The choices are dependent on your operating system.
+
+                %s:
+                Here you can change the type of Calculator to use.
+
+                %s:
+                Copy: Selecting Copy will copy the current value in the textPane. Copy your value and use it anywhere.
+                Paste: Selecting Paste will only paste the last copied from the Calculator value into the textPane.
+                Clear History: Clears the history panel.
+                Show Memories: Displays all the currently stored memories in the history panel.
+                %s: Allows you to change the thousands delimiter shown in the textPane.
+
+                %s:
+                View Help: Describes how to use the currently selected view.
+                About Calculator: will describe the current version and licensing information about the Calculator.
                 """
-                .formatted(VIEW_PROGRAMMER.getView()));
+                .formatted(VIEW_PROGRAMMER.getView(),
+                        ADDITION, SUBTRACTION, MULTIPLICATION, DIVISION, EQUALS, // Basic Operators
+                        LSH, RSH, OR, XOR, NOT, AND, MODULUS, ROL, ROR, EQUALS, // Programmer Operators
+                        ENTER_A_NUMBER,
+                        MEMORY_STORE, calculator.getMemoryValues().length, // MemoryStore
+                        MEMORY_CLEAR,
+                        MEMORY_RECALL,
+                        MEMORY_ADD,
+                        MEMORY_SUBTRACT,
+                        HISTORY_CLOSED, HISTORY_OPEN, MODULUS, MODULUS, // H▼, H▲, example button, example label
+                        LSH,  // LeftShift
+                        RSH,  // RightShift
+                        OR,   // OR
+                        XOR,  // XOR
+                        NOT,  // NOT
+                        AND,  // AND
+                        SHIFT,    // Shift toggle
+                        MODULUS,  // Modulus
+                        CLEAR_ENTRY,
+                        CLEAR,
+                        DELETE,
+                        DIVISION, DIVISION, ENTER_A_NUMBER,
+                        A, B, C, D, E, F, // Hex digits
+                        ZERO, ONE, TWO, THREE, FOUR, FIVE,
+                        SIX, SEVEN, EIGHT, NINE,
+                        MULTIPLICATION, MULTIPLICATION, ENTER_A_NUMBER,
+                        SUBTRACTION, SUBTRACTION,
+                        ADDITION, ADDITION, ENTER_A_NUMBER,
+                        LEFT_PARENTHESIS,
+                        RIGHT_PARENTHESIS,
+                        NEGATE,
+                        DECIMAL, DECIMAL, DECIMAL, DECIMAL,
+                        EQUALS,
+                        calculator.getStyleMenu().getName(),
+                        calculator.getViewMenu().getName(),
+                        calculator.getEditMenu().getName(), calculator.getEditMenu().getItem(4).getName(),
+                        calculator.getHelpMenu().getName()));
         calculator.updateShowHelp();
     }
 
@@ -227,11 +390,11 @@ public class ProgrammerPanel extends JPanel
 
         buttonLeftParenthesis.setName(LEFT_PARENTHESIS);
         buttonLeftParenthesis.addActionListener(this::performLeftParenthesisButtonAction);
-        LOGGER.warn("Right Parenthesis button needs to be configured");
+        LOGGER.debug("Right Parenthesis button configured");
 
         buttonRightParenthesis.setName(RIGHT_PARENTHESIS);
         buttonRightParenthesis.addActionListener(this::performRightParenthesisButtonAction);
-        LOGGER.warn("Right Parenthesis button needs to be configured");
+        LOGGER.debug("Right Parenthesis button configured");
 
         buttonRotateLeft.setName(ROL);
         buttonRotateLeft.addActionListener(this::performRotateLeftButtonAction);
@@ -397,13 +560,17 @@ public class ProgrammerPanel extends JPanel
      */
     public String displayByteAndBase()
     {
+        String byteToDisplay = calculator != null ?
+                calculator.getCalculatorByte().getValue() : BYTE_BYTE.getValue();
+        String baseToDisplay = calculator != null ?
+                calculator.getCalculatorBase().getValue() : BASE_DECIMAL.getValue();
         return """
                 %s  %s
                 """
-                .formatted(
-                        calculator.getCalculatorByte().getValue(),
-                        calculator.getCalculatorBase().getValue()
-                );
+            .formatted(
+                    byteToDisplay,
+                    baseToDisplay
+            );
     }
 
     /**
@@ -582,9 +749,11 @@ public class ProgrammerPanel extends JPanel
             calculator.appendTextToPane(ENTER_A_NUMBER);
             confirm(calculator, LOGGER, "Cannot perform " + LSH);
         } else {
+            calculator.setCalculatorBase(BASE_BINARY);
             String leftShiftResult = performLeftShift();
-            //String convertedResult = BASE_BINARY == calculator.getCalculatorBase() ? calculator.convertFromBaseToBase(BASE_BINARY, calculator.getCalculatorBase(), leftShiftResult) : leftShiftResult;
-            calculator.appendTextToPane(leftShiftResult);
+            getButtonBytes().setEnabled(true);
+            enableDisableNumberButtonsBasedOnBase();
+            calculator.appendTextToPane(separateBits(leftShiftResult));
             calculator.getValues()[calculator.getValuesPosition()] = calculator.convertFromBaseToBase(BASE_BINARY, BASE_DECIMAL, leftShiftResult);
             calculator.writeHistory(buttonChoice, false);
             confirm(calculator, LOGGER, LSH + " performed");
@@ -615,8 +784,8 @@ public class ProgrammerPanel extends JPanel
         String shiftedAndConverted = calculator.convertFromBaseToBase(BASE_BINARY, BASE_DECIMAL, valueShiftedLeft);
         LOGGER.debug("shifted left: {} or {} converted", valueShiftedLeft, shiftedAndConverted);
         valueShiftedLeft = switch (calculator.getCalculatorBase()) {
-            case BASE_BINARY,
-                 BASE_OCTAL,
+            case BASE_BINARY -> valueShiftedLeft;
+            case BASE_OCTAL,
                  BASE_HEXADECIMAL -> {
                 if (!isMaximumValue(shiftedAndConverted)) {
                     yield shiftedAndConverted;
@@ -649,7 +818,10 @@ public class ProgrammerPanel extends JPanel
         else {
             String rightShiftResult = performRightShift();
             //String convertedResult = BASE_BINARY == calculator.getCalculatorBase() ? calculator.convertFromBaseToBase(BASE_BINARY, calculator.getCalculatorBase(), rightShiftResult) : rightShiftResult;
-            calculator.appendTextToPane(rightShiftResult);
+            calculator.setCalculatorBase(BASE_BINARY);
+            getButtonBytes().setEnabled(true);
+            enableDisableNumberButtonsBasedOnBase();
+            calculator.appendTextToPane(separateBits(rightShiftResult));
             calculator.getValues()[calculator.getValuesPosition()] = calculator.convertFromBaseToBase(BASE_BINARY, BASE_DECIMAL, rightShiftResult);
             calculator.writeHistory(buttonChoice, false);
             confirm(calculator, LOGGER, RSH + " performed");
@@ -752,9 +924,9 @@ public class ProgrammerPanel extends JPanel
             else if (!calculator.getTextPaneValue().isBlank() && calculator.getValueAt(0).isBlank()) {
                 logEmptyValue(buttonChoice, calculator, LOGGER);
                 LOGGER.info("Setting values[0] to textPane value");
+                calculator.getValues()[2] = buttonChoice;
                 calculator.appendTextToPane(calculator.getTextPaneValue() + SPACE + buttonChoice, true);
                 calculator.writeHistory(buttonChoice, true);
-                calculator.getValues()[2] = buttonChoice;
                 calculator.setObtainingFirstNumber(false);
                 calculator.setValuesPosition(1);
                 confirm(calculator, LOGGER, pressedButton(buttonChoice));
@@ -803,7 +975,7 @@ public class ProgrammerPanel extends JPanel
         if (calculator.textPaneContainsBadText()) {
             confirm(calculator, LOGGER, "Cannot perform " + XOR);
         }
-        else if (textPaneValue.isEmpty() || calculator.getValues()[0].isEmpty())
+        else if (textPaneValue.isEmpty())
         {
             calculator.appendTextToPane(ENTER_A_NUMBER);
             confirm(calculator, LOGGER, "Cannot perform " + XOR + " operation");
@@ -817,6 +989,14 @@ public class ProgrammerPanel extends JPanel
         else if (calculator.textPaneContainsEqualLeftAndRightParentheses())
         {
             calculator.appendTextToPane(textPaneValue + SPACE + buttonChoice);
+        }
+        // textPane has a value (e.g. result of previous =) but values[0] was cleared by resetValues
+        else if (!textPaneValue.isBlank() && calculator.getValueAt(0).isBlank()) {
+            calculator.setActiveOperator(XOR);
+            calculator.appendTextToPane(calculator.getTextPaneValue() + SPACE + buttonChoice, true);
+            calculator.writeHistory(buttonChoice, true);
+            calculator.finishedObtainingFirstNumber(true);
+            confirm(calculator, LOGGER, pressedButton(buttonChoice));
         }
         // if v[0] is set, v[1] is not, and we have not pushed Xor yet
         else if (!calculator.getValues()[2].equals(XOR) && !calculator.getValues()[0].isEmpty() && calculator.getValues()[1].isEmpty()) {
@@ -917,7 +1097,8 @@ public class ProgrammerPanel extends JPanel
         if (calculator.textPaneContainsBadText()) {
             confirm(calculator, LOGGER, cannotPerformOperation(AND));
         }
-        else if (calculator.getValueAt().isEmpty()) {
+        else if (calculator.getValueAt().isEmpty() &&
+                 (calculator.getValuesPosition() != 0 || calculator.getTextPaneValue().isBlank())) {
             calculator.appendTextToPane(ENTER_A_NUMBER);
             confirm(calculator, LOGGER, cannotPerformOperation(AND));
         }
@@ -960,9 +1141,9 @@ public class ProgrammerPanel extends JPanel
             else if (!calculator.getTextPaneValue().isBlank() && calculator.getValueAt(0).isBlank()) {
                 logEmptyValue(buttonChoice, calculator, LOGGER);
                 LOGGER.info("Setting values[0] to textPane value");
+                calculator.getValues()[2] = buttonChoice;
                 calculator.appendTextToPane(calculator.getTextPaneValue() + SPACE + buttonChoice, true);
                 calculator.writeHistory(buttonChoice, true);
-                calculator.getValues()[2] = buttonChoice;
                 calculator.setObtainingFirstNumber(false);
                 calculator.setValuesPosition(1);
                 confirm(calculator, LOGGER, pressedButton(buttonChoice));
@@ -1205,7 +1386,7 @@ public class ProgrammerPanel extends JPanel
             case BASE_OCTAL -> {
                 calculator.setPreviousBase(BASE_OCTAL);
                 calculator.setCalculatorBase(BASE_DECIMAL);
-                converted = calculator.convertValueToDecimal(currentValue).toUpperCase();
+                converted = calculator.getValueAt();
             }
             case BASE_DECIMAL -> {
                 calculator.setPreviousBase(BASE_DECIMAL);
@@ -1217,6 +1398,7 @@ public class ProgrammerPanel extends JPanel
                 calculator.setCalculatorBase(BASE_BINARY);
                 buttonBytes.setEnabled(true);
                 converted = calculator.convertValueToBinary(currentValue).toUpperCase();
+                converted = separateBits(converted);
             }
         }
         enableDisableNumberButtonsBasedOnBase();
@@ -1439,6 +1621,86 @@ public class ProgrammerPanel extends JPanel
         return calculator;
     }
 
+    public JButton getButtonA()
+    {
+        return buttonA;
+    }
+
+    public JButton getButtonB()
+    {
+        return buttonB;
+    }
+
+    public JButton getButtonC()
+    {
+        return buttonC;
+    }
+
+    public JButton getButtonD()
+    {
+        return buttonD;
+    }
+
+    public JButton getButtonE()
+    {
+        return buttonE;
+    }
+
+    public JButton getButtonF()
+    {
+        return buttonF;
+    }
+
+    public JButton getButtonShiftLeft()
+    {
+        return buttonShiftLeft;
+    }
+
+    public JButton getButtonShiftRight()
+    {
+        return buttonShiftRight;
+    }
+
+    public JButton getButtonOr()
+    {
+        return buttonOr;
+    }
+
+    public JButton getButtonXor()
+    {
+        return buttonXor;
+    }
+
+    public JButton getButtonNot()
+    {
+        return buttonNot;
+    }
+
+    public JButton getButtonAnd()
+    {
+        return buttonAnd;
+    }
+
+    public JButton getButtonRotateLeft()
+    {
+        return buttonRotateLeft;
+    }
+
+    public JButton getButtonRotateRight()
+    {
+        return buttonRotateRight;
+    }
+
+    public JButton getButtonBytes()
+    {
+        return buttonBytes;
+    }
+
+    public JButton getButtonBases()
+    {
+        return buttonBases;
+    }
+
     /* SETTERS */
     public void setCalculator(Calculator calculator)
     {
@@ -1484,36 +1746,6 @@ public class ProgrammerPanel extends JPanel
         return isInitialized;
     }
 
-    public JButton getButtonA()
-    {
-        return buttonA;
-    }
-
-    public JButton getButtonB()
-    {
-        return buttonB;
-    }
-
-    public JButton getButtonC()
-    {
-        return buttonC;
-    }
-
-    public JButton getButtonD()
-    {
-        return buttonD;
-    }
-
-    public JButton getButtonE()
-    {
-        return buttonE;
-    }
-
-    public JButton getButtonF()
-    {
-        return buttonF;
-    }
-
     public int getLeftParenthesisClickCount()
     {
         return leftParenthesisClickCount;
@@ -1542,5 +1774,47 @@ public class ProgrammerPanel extends JPanel
     public boolean parenthesisClickCountIsEqual()
     {
         return leftParenthesisClickCount == rightParenthesisClickCount;
+    }
+
+    /**
+     * Returns the current {@link CalculatorBase} for the ProgrammerPanel.
+     *
+     * @return the current calculator base
+     */
+    public CalculatorBase getCalculatorBase()
+    {
+        return calculatorBase;
+    }
+
+    /**
+     * Sets the current {@link CalculatorBase} for the ProgrammerPanel.
+     *
+     * @param calculatorBase the base to set
+     */
+    public void setCalculatorBase(CalculatorBase calculatorBase)
+    {
+        this.calculatorBase = calculatorBase;
+        LOGGER.debug("CalculatorBase set to {}", calculatorBase);
+    }
+
+    /**
+     * Returns the previous {@link CalculatorBase} for the ProgrammerPanel.
+     *
+     * @return the previous calculator base
+     */
+    public CalculatorBase getPreviousBase()
+    {
+        return previousBase;
+    }
+
+    /**
+     * Sets the previous {@link CalculatorBase} for the ProgrammerPanel.
+     *
+     * @param previousBase the previous base to set
+     */
+    public void setPreviousBase(CalculatorBase previousBase)
+    {
+        this.previousBase = previousBase;
+        LOGGER.debug("PreviousBase set to {}", previousBase);
     }
 }
