@@ -99,7 +99,8 @@ public class Texts
     public static final String PERFORMED_OPERATION = "Performed %s operation";
     // Test Error Messages
     public static final String TEXT_PANE_WRONG_VALUE = "Text Pane has the wrong value";
-    public static final String PRESSED = "Pressed";
+    //public static final String PRESSED = "Pressed";
+    public static final String PRESSED_TEXT = "Pressed %s";
     public static final String COMMA = ",";
     public static final String COMMA_TEXT = "Comma";
     // Programmer
@@ -156,47 +157,61 @@ public class Texts
     public static final String LOG = "log";
     public static final String EXPONENT = "eˣ";
     public static final String RAD = "RAD";
+    public static final String DEG = "DEG";
+    public static final String GRAD = "GRAD";
     public static final String HYPERBOLIC = "HYP";
     public static final String EXPONENTIAL = "F-E";
-    public static final String MODULUS_SYMBOL = "mod";
-    public static final String PI_SYMBOL = "π";
     public static final String PI = "π";
     public static final String FACTORIAL = "!";
     // TODO: Update values according to ??
     public static final String MAX_VALUE = "9999999";
     public static final String MIN_VALUE = "-9999999";
 
-    public static String savedMemory(String memory, int position)
-    {
-        return String.format(SAVED_MEMORY, memory, position);
-    }
+    /**
+     * Returns 'Saved: <memory> to memory position <position>'
+     * @param memory the memory value that was saved
+     * @param position the position in memory where the value was saved
+     * @return a string indicating the saved memory value and its position
+     */
+    public static String savedMemory(String memory, int position) { return String.format(SAVED_MEMORY, memory, position); }
 
-    public static String addedToMemory(String oldValue, int position, String newValue)
-    {
-        return String.format("Added: %s to memories[%s] = %s", oldValue, position, newValue);
-    }
+    /**
+     * Returns 'Added: <oldValue> to memories[<position>] = <newValue>'
+     * @param oldValue the old value that was added to memory
+     * @param position the position in memory where the addition occurred
+     * @param newValue the new value after the addition
+     * @return a string indicating the addition to memory
+     */
+    public static String addedToMemory(String oldValue, int position, String newValue) { return String.format(ADDED_TO_MEMORY, oldValue, position, newValue); }
 
-    public static String subtractedFromMemory(String oldValue, int position, String newValue)
-    {
-        return String.format(SUBTRACTED_FROM_MEMORY, oldValue, position, newValue);
-    }
+    /**
+     * Returns 'Subtracted: <oldValue> from memories[<position>] = <newValue>'
+     * @param oldValue the old value that was subtracted from memory
+     * @param position the position in memory where the subtraction occurred
+     * @param newValue the new value after the subtraction
+     * @return a string indicating the subtraction from memory
+     */
+    public static String subtractedFromMemory(String oldValue, int position, String newValue) { return String.format(SUBTRACTED_FROM_MEMORY, oldValue, position, newValue); }
 
-    public static String cannotPerformOperation(String operation)
-    {
-        return String.format(CANNOT_PERFORM_OPERATION, operation);
-    }
+    /**
+     * Returns 'Cannot perform <operation> operation
+     * @param operation the operation that cannot be performed
+     * @return a string indicating which operation cannot be performed
+     */
+    public static String cannotPerformOperation(String operation) { return String.format(CANNOT_PERFORM_OPERATION, operation); }
 
-    public static String performedOperation(String operation)
-    {
-        return String.format(PERFORMED_OPERATION, operation);
-    }
+    /**
+     * Returns 'Performed <operation> operation'
+     * @param operation the operation that was performed
+     * @return a string indicating which operation was performed
+     */
+    public static String performedOperation(String operation) { return String.format(PERFORMED_OPERATION, operation); }
 
-    // Basic
-    public static String pressedButton(String buttonChoice)
-    {
-        return String.format("%s %s", PRESSED, buttonChoice);
-    }
-
-    // Converter
+    /**
+     * Returns 'Pressed <buttonChoice>'
+     * @param buttonChoice the button that was pressed
+     * @return a string indicating which button was pressed
+     */
+    public static String pressedButton(String buttonChoice) { return String.format(PRESSED_TEXT, buttonChoice); }
 
 }

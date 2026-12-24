@@ -1856,7 +1856,7 @@ public class Calculator extends JFrame
                 } else {
                     setActiveOperator(currentOperator);
                 }
-                confirm(this, LOGGER, PRESSED + SPACE + buttonChoice);
+                confirm(this, LOGGER, pressedButton(buttonChoice));
             }
             // Needs to be here!
             else if (isOperatorActive()) {
@@ -1940,7 +1940,7 @@ public class Calculator extends JFrame
         updateMemoryButtonsState();
         buttonDecimal.setEnabled(true);
         writeHistoryWithMessage(buttonChoice, false, " Cleared all values");
-        confirm(this, LOGGER, PRESSED + SPACE + buttonChoice);
+        confirm(this, LOGGER, pressedButton(buttonChoice));
     }
 
     /**
@@ -2102,7 +2102,7 @@ public class Calculator extends JFrame
             writeHistory(buttonChoice, false);
         }
         else if (isMaximumValue(values[valuesPosition])) {
-            confirm(this, LOGGER, PRESSED + SPACE + buttonChoice + ". Maximum number met");
+            confirm(this, LOGGER, pressedButton(buttonChoice) + ". Maximum number met");
         }
         //else if (isMinimumValue())
         //{ confirm(this, LOGGER, PRESSED + SPACE + buttonChoice + ". Minimum number met"); }
@@ -2190,7 +2190,7 @@ public class Calculator extends JFrame
             writeHistory(buttonChoice, false);
         }
         else if (isMinimumValue(values[valuesPosition])) {
-            confirm(this, LOGGER, PRESSED + SPACE + buttonChoice + " Minimum number met");
+            confirm(this, LOGGER, pressedButton(buttonChoice) + " Minimum number met");
         }
         else {
             if (isNoOperatorActive() && !values[0].isEmpty()) {
@@ -2241,7 +2241,7 @@ public class Calculator extends JFrame
                 setValuesPosition(1);
             }
             buttonDecimal.setEnabled(true);
-            confirm(this, LOGGER, PRESSED + SPACE + buttonChoice);
+            confirm(this, LOGGER, pressedButton(buttonChoice));
         }
     }
 
@@ -2289,10 +2289,10 @@ public class Calculator extends JFrame
             writeHistory(buttonChoice, false);
         }
         else if (isMaximumValue(values[valuesPosition])) {
-            confirm(this, LOGGER, PRESSED + SPACE + buttonChoice + " Maximum number met");
+            confirm(this, LOGGER, pressedButton(buttonChoice) + ". Maximum number met");
         }
         else if (isMinimumValue(values[valuesPosition])) {
-            confirm(this, LOGGER, PRESSED + SPACE + buttonChoice + " Minimum number met");
+            confirm(this, LOGGER, pressedButton(buttonChoice) + ". Minimum number met");
         }
         else {
             if (isNoOperatorActive() && !values[0].isBlank()) {
@@ -2380,10 +2380,10 @@ public class Calculator extends JFrame
             writeHistory(buttonChoice, false);
         }
         else if (isMinimumValue(values[valuesPosition])) {
-            confirm(this, LOGGER, PRESSED + SPACE + buttonChoice + " Minimum number met");
+            confirm(this, LOGGER, pressedButton(buttonChoice) + ". Minimum number met");
         }
         else if (isMaximumValue(values[valuesPosition])) {
-            confirm(this, LOGGER, PRESSED + SPACE + buttonChoice + " Maximum number met");
+            confirm(this, LOGGER, pressedButton(buttonChoice) + ". Maximum number met");
         }
         else {
             // No basic operator pushed, textPane has a value, and values is set
@@ -2639,7 +2639,7 @@ public class Calculator extends JFrame
         performDecimal(buttonChoice);
         buttonDecimal.setEnabled(false); // deactivate button now that its active for this number
         writeHistory(buttonChoice, false);
-        confirm(this, LOGGER, PRESSED + SPACE + buttonChoice);
+        confirm(this, LOGGER, pressedButton(buttonChoice));
     }
 
     /**
@@ -3908,7 +3908,7 @@ public class Calculator extends JFrame
     public void appendTextToPane(String text)
     {
         LOGGER.debug("adding text: '{}'", text);
-        if (calculatorView == VIEW_BASIC) {
+        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_SCIENTIFIC) {
             textPane.setText(NEWLINE + text);
         } else if (calculatorView == VIEW_PROGRAMMER) {
             programmerPanel.appendTextForProgrammerPanel(text);

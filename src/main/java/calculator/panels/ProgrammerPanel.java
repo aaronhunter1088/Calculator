@@ -900,10 +900,10 @@ public class ProgrammerPanel extends JPanel
             calculator.appendTextToPane(textPaneValue + SPACE + buttonChoice);
         }
         else if (isMaximumValue(calculator.getValueAt())) {
-            confirm(calculator, LOGGER, PRESSED + SPACE + buttonChoice + ". Maximum number met");
+            confirm(calculator, LOGGER, pressedButton(buttonChoice) + ". Maximum number met");
         }
         else if (isMinimumValue(calculator.getValueAt())) {
-            confirm(calculator, LOGGER, PRESSED + SPACE + buttonChoice + ". Minimum number met");
+            confirm(calculator, LOGGER, pressedButton(buttonChoice) + ". Minimum number met");
         }
         else {
             // v[0] is set, then pushes OR

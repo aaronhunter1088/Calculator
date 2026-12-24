@@ -16,9 +16,11 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static calculator.entities.Calculator.mainFont;
+import static calculator.entities.CalculatorConverterType.ANGLE;
 import static calculator.entities.CalculatorView.VIEW_SCIENTIFIC;
 import static calculator.entities.CalculatorBase.BASE_DECIMAL;
 import static calculator.entities.Texts.*;
+import static calculator.utilities.LoggingUtility.confirm;
 import static calculator.utilities.LoggingUtility.logActionButton;
 
 /**
@@ -36,28 +38,28 @@ public class ScientificPanel extends JPanel
     private static final long serialVersionUID = 4L;
     private static final Logger LOGGER = LogManager.getLogger(ScientificPanel.class.getSimpleName());
     // Scientific specific buttons
-    private JButton
-            buttonAngle = new JButton(RAD),
-            buttonHyperbolic = new JButton(HYPERBOLIC),
-            buttonExponential = new JButton(EXPONENTIAL),
-            buttonSquared = new JButton(SQUARED),
-            buttonVariableSquared = new JButton(X_TO_THE_POWER_OF_Y),
-            buttonSin = new JButton(SIN),
-            buttonCos = new JButton(COS),
-            buttonTan = new JButton(TAN),
-            buttonSquareRoot = new JButton(SQUARE_ROOT_SYMBOL),
-            buttonTenToThePowerOfX = new JButton(TEN_TO_THE_POWER_OF_X),
-            buttonLog = new JButton(LOG),
-            buttonExponent = new JButton(EXPONENT),
-            buttonModulus = new JButton(MODULUS),
-            buttonPi = new JButton(PI),
-            buttonFactorial = new JButton(FACTORIAL);
+    private final JButton buttonAngle = new JButton(RAD);
+    private final JButton buttonHyperbolic = new JButton(HYPERBOLIC);
+    private final JButton buttonExponential = new JButton(EXPONENTIAL);
+    private final JButton buttonSquared = new JButton(SQUARED);
+    private final JButton buttonVariableSquared = new JButton(X_TO_THE_POWER_OF_Y);
+    private final JButton buttonSin = new JButton(SIN);
+    private final JButton buttonCos = new JButton(COS);
+    private final JButton buttonTan = new JButton(TAN);
+    private final JButton buttonSquareRoot = new JButton(SQUARE_ROOT_SYMBOL);
+    private final JButton buttonTenToThePowerOfX = new JButton(TEN_TO_THE_POWER_OF_X);
+    private final JButton buttonLog = new JButton(LOG);
+    private final JButton buttonExponent = new JButton(EXPONENT);
+    private final JButton buttonModulus = new JButton(MODULUS);
+    private final JButton buttonPi = new JButton(PI);
+    private final JButton buttonFactorial = new JButton(FACTORIAL);
 
     private Calculator calculator;
     private GridBagConstraints constraints;
     private JPanel scientificPanel,
                    scientificSettingsPanel;
     private boolean isInitialized;
+    private boolean showAsExponential = false;
     private CalculatorBase calculatorBase = BASE_DECIMAL;
     private CalculatorBase previousBase = null;
 
@@ -224,6 +226,18 @@ public class ScientificPanel extends JPanel
                     button.setBorder(new LineBorder(Color.BLACK));
                     button.setEnabled(true);
                 });
+        buttonAngle.setName(ANGLE.getName());
+        buttonAngle.addActionListener(this::performAngleButtonAction);
+        LOGGER.debug("Angle button configured");
+
+        buttonHyperbolic.setName(HYPERBOLIC);
+        buttonHyperbolic.addActionListener(this::performHyperbolicButtonAction);
+        LOGGER.debug("Hyperbolic button configured");
+
+        buttonExponential.setName(EXPONENTIAL);
+        buttonExponential.addActionListener(this::performExponentialButtonAction);
+        LOGGER.debug("Exponential button configured");
+
         buttonSquared.setName(SQUARED);
         buttonSquared.addActionListener(this::performSquaredButtonAction);
         LOGGER.debug("Squared button configured");
@@ -257,7 +271,7 @@ public class ScientificPanel extends JPanel
         LOGGER.debug("Log button configured");
 
         buttonExponent.setName(EXPONENT);
-        buttonExponent.addActionListener(this::performExponentialButtonAction);
+        buttonExponent.addActionListener(this::performExponentButtonAction);
         LOGGER.debug("Exponential button configured");
 
         buttonModulus.setName(MODULUS);
@@ -287,7 +301,8 @@ public class ScientificPanel extends JPanel
 
     /**
      * Returns the scientific specific calculator buttons. This
-     * includes buttonSquared, buttonVariableSquared, buttonSin, buttonCos, buttonTan,
+     * includes buttonAngle, buttonHyperbolic, buttonExponential,
+     * buttonSquared, buttonVariableSquared, buttonSin, buttonCos, buttonTan,
      * buttonSquareRoot, buttonTenToThePowerOfX, buttonLog, buttonExponential,
      * buttonModulus, buttonPi, buttonFactorial, calculator.getButtonShift(),
      * calculator.getButtonLeftParenthesis(), and calculator.getButtonRightParenthesis().
@@ -296,11 +311,56 @@ public class ScientificPanel extends JPanel
      */
     public List<JButton> getAllScientificOperatorButtons()
     {
-        return Arrays.asList(buttonSquared, buttonVariableSquared, buttonSin,
+        return Arrays.asList(buttonAngle, buttonHyperbolic, buttonExponential,
+                buttonSquared, buttonVariableSquared, buttonSin,
                 buttonCos, buttonTan, buttonSquareRoot,
                 buttonTenToThePowerOfX, buttonLog, buttonExponent,
                 buttonModulus, calculator.getButtonShift(), buttonPi, buttonFactorial,
                 calculator.getButtonLeftParenthesis(), calculator.getButtonRightParenthesis());
+    }
+
+    public void performAngleButtonAction(ActionEvent actionEvent)
+    {
+        String buttonChoice = actionEvent.getActionCommand();
+        logActionButton(buttonChoice, LOGGER);
+        switch (buttonChoice) {
+            case RAD -> buttonAngle.setText(DEG);
+            case DEG -> buttonAngle.setText(GRAD);
+            case GRAD -> buttonAngle.setText(RAD);
+        }
+        confirm(calculator, LOGGER, "Angle button set to " + buttonAngle.getText());
+    }
+
+    public void performHyperbolicButtonAction(ActionEvent actionEvent)
+    {
+        String buttonChoice = actionEvent.getActionCommand();
+        logActionButton(buttonChoice, LOGGER);
+        if (buttonSin.getName().equals(SIN)) {
+            buttonSin.setName(SINH);
+            buttonSin.setText(SINH);
+            buttonCos.setName(COSH);
+            buttonCos.setText(COSH);
+            buttonTan.setName(TANH);
+            buttonTan.setText(TANH);
+            confirm(calculator, LOGGER, "Hyperbolic clicked, showing hyperbolic functions");
+        } else {
+            buttonSin.setName(SIN);
+            buttonSin.setText(SIN);
+            buttonCos.setName(COS);
+            buttonCos.setText(COS);
+            buttonTan.setName(TAN);
+            buttonTan.setText(TAN);
+            confirm(calculator, LOGGER, "Hyperbolic clicked, showing standard functions");
+        }
+    }
+
+    public void performExponentialButtonAction(ActionEvent actionEvent)
+    {
+        String buttonChoice = actionEvent.getActionCommand();
+        logActionButton(buttonChoice, LOGGER);
+        showAsExponential = !showAsExponential;
+        // TODO: Update textPane value to show as exponential or not
+        confirm(calculator, LOGGER, "Show as exponential set to " + showAsExponential);
     }
 
     public void performSquaredButtonAction(ActionEvent actionEvent)
@@ -351,7 +411,7 @@ public class ScientificPanel extends JPanel
         logActionButton(buttonChoice, LOGGER);
     }
 
-    public void performExponentialButtonAction(ActionEvent actionEvent)
+    public void performExponentButtonAction(ActionEvent actionEvent)
     {
         String buttonChoice = actionEvent.getActionCommand();
         logActionButton(buttonChoice, LOGGER);
@@ -394,65 +454,177 @@ public class ScientificPanel extends JPanel
     }
 
     /* GETTERS */
-    public Calculator getCalculator()
-    {
-        return calculator;
-    }
 
-    public GridBagConstraints getConstraints()
-    {
-        return constraints;
-    }
+    /**
+     * Returns the calculator associated with the ScientificPanel.
+     * @return the calculator associated with the ScientificPanel
+     */
+    public Calculator getCalculator() { return calculator; }
 
-    public JPanel getScientificPanel()
-    {
-        return scientificPanel;
-    }
+    /**
+     * Returns the GridBagConstraints for the ScientificPanel.
+     * @return the GridBagConstraints for the ScientificPanel
+     */
+    public GridBagConstraints getConstraints() { return constraints; }
+
+    /**
+     * Returns the JPanel for the ScientificPanel.
+     * @return the JPanel for the ScientificPanel
+     */
+    public JPanel getScientificPanel() { return scientificPanel; }
 
     /**
      * Returns the current {@link CalculatorBase} for the ScientificPanel.
      *
      * @return the current calculator base
      */
-    public CalculatorBase getCalculatorBase()
-    {
-        return calculatorBase;
-    }
+    public CalculatorBase getCalculatorBase() { return calculatorBase; }
 
     /**
      * Returns the previous {@link CalculatorBase} for the ScientificPanel.
      *
      * @return the previous calculator base
      */
-    public CalculatorBase getPreviousBase()
-    {
-        return previousBase;
-    }
+    public CalculatorBase getPreviousBase() { return previousBase; }
 
-    public boolean isInitialized()
-    {
-        return isInitialized;
-    }
+    /**
+     * Returns whether the ScientificPanel has been initialized.
+     * @return true if the ScientificPanel has been initialized, false otherwise
+     */
+    public boolean isInitialized() { return isInitialized; }
+
+    /**
+     * Returns whether the ScientificPanel is set to show numbers as exponential.
+     * @return true if the ScientificPanel is set to show numbers as exponential, false otherwise
+     */
+    public boolean isShowAsExponential() { return showAsExponential; }
+
+    /**
+     * Returns the button for the angle operation.
+     * @return the button for the angle operation
+     */
+    public JButton getButtonAngle() { return buttonAngle; }
+
+    /**
+     * Returns the button for the hyperbolic operation.
+     * @return the button for the hyperbolic operation
+     */
+    public JButton getButtonHyperbolic() { return buttonHyperbolic; }
+
+    /**
+     * Returns the button for the exponential operation.
+     * @return the button for the exponential operation
+     */
+    public JButton getButtonExponential() { return buttonExponential; }
+
+    /**
+     * Returns the button for the squared operation.
+     * @return the button for the squared operation
+     */
+    public JButton getButtonSquared() { return buttonSquared; }
+
+    /**
+     * Returns the button for the variable squared operation.
+     * @return the button for the variable squared operation
+     */
+    public JButton getButtonVariableSquared() { return buttonVariableSquared; }
+
+    /**
+     * Returns the button for the cosine operation.
+     * @return the button for the cosine operation
+     */
+    public JButton getButtonCos() { return buttonCos; }
+
+    /**
+     * Returns the button for the sine operation.
+     * @return the button for the sine operation
+     */
+    public JButton getButtonSin() { return buttonSin; }
+
+    /**
+     * Returns the button for the tangent operation.
+     * @return the button for the tangent operation
+     */
+    public JButton getButtonTan() { return buttonTan; }
+
+    /**
+     * Returns the button for the square root operation.
+     * @return the button for the square root operation
+     */
+    public JButton getButtonSquareRoot() { return buttonSquareRoot; }
+
+    /**
+     * Returns the button for the ten to the power of x operation.
+     * @return the button for the ten to the power of x operation
+     */
+    public JButton getButtonTenToThePowerOfX() { return buttonTenToThePowerOfX; }
+
+    /**
+     * Returns the button for the logarithm operation.
+     * @return the button for the logarithm operation
+     */
+    public JButton getButtonLog() { return buttonLog; }
+
+    /**
+     * Returns the button for the exponent operation.
+     * @return the button for the exponent operation
+     */
+    public JButton getButtonExponent() { return buttonExponent; }
+
+    /**
+     * Returns the button for the modulus operation.
+     * @return the button for the modulus operation
+     */
+    public JButton getButtonModulus() { return buttonModulus; }
+
+    /**
+     * Returns the button for the Pi operation.
+     * @return the button for the Pi operation
+     */
+    public JButton getButtonPi() { return buttonPi; }
+
+    /**
+     * Returns the button for the factorial operation.
+     * @return the button for the factorial operation
+     */
+    public JButton getButtonFactorial() { return buttonFactorial; }
 
     /* SETTERS */
+
+    /**
+     * Sets the calculator for the ScientificPanel.
+     * @param calculator the calculator to set
+     */
     public void setCalculator(Calculator calculator)
     {
         this.calculator = calculator;
         LOGGER.debug("Calculator set");
     }
 
+    /**
+     * Sets the GridBagConstraints for the ScientificPanel.
+     * @param constraints the constraints to set
+     */
     public void setConstraints(GridBagConstraints constraints)
     {
         this.constraints = constraints;
         LOGGER.debug("Constraints set");
     }
 
+    /**
+     * Sets the scientific panel for the ScientificPanel.
+     * @param scientificPanel the scientific panel to set
+     */
     private void setScientificPanel(JPanel scientificPanel)
     {
         this.scientificPanel = scientificPanel;
         LOGGER.debug("Scientific Panel set");
     }
 
+    /**
+     * Sets the scientific settings panel for the ScientificPanel.
+     * @param scientificSettingsPanel the scientific settings panel to set
+     */
     private void setScientificSettingsPanel(JPanel scientificSettingsPanel)
     {
         this.scientificSettingsPanel = scientificSettingsPanel;
@@ -461,7 +633,6 @@ public class ScientificPanel extends JPanel
 
     /**
      * Sets the current {@link CalculatorBase} for the ScientificPanel.
-     *
      * @param calculatorBase the base to set
      */
     public void setCalculatorBase(CalculatorBase calculatorBase)
@@ -472,7 +643,6 @@ public class ScientificPanel extends JPanel
 
     /**
      * Sets the previous {@link CalculatorBase} for the ScientificPanel.
-     *
      * @param previousBase the previous base to set
      */
     public void setPreviousBase(CalculatorBase previousBase)
