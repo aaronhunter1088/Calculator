@@ -33,6 +33,7 @@ import java.util.*;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.prefs.Preferences;
+import java.util.regex.Pattern;
 
 import static calculator.entities.CalculatorBase.*;
 import static calculator.entities.CalculatorByte.*;
@@ -2055,11 +2056,13 @@ public class Calculator extends JFrame
                  !programmerPanel.parenthesisClickCountIsEqual())
         {
             textPaneValue = textPaneValue.substring(0, textPaneValue.length()-1);
-            appendTextToPane(textPaneValue + buttonChoice + RIGHT_PARENTHESIS);
+            appendTextToPane(textPaneValue + SPACE + buttonChoice + RIGHT_PARENTHESIS);
+            writeHistory(buttonChoice, false);
         }
         else if (textPaneContainsEqualLeftAndRightParentheses())
         {
             appendTextToPane(textPaneValue + SPACE + buttonChoice + SPACE);
+            writeHistory(buttonChoice, false);
         }
         else if (isMaximumValue(values[valuesPosition])) {
             confirm(this, LOGGER, PRESSED + SPACE + buttonChoice + ". Maximum number met");
@@ -2141,11 +2144,13 @@ public class Calculator extends JFrame
                 !programmerPanel.parenthesisClickCountIsEqual())
         {
             textPaneValue = textPaneValue.substring(0, textPaneValue.length()-1);
-            appendTextToPane(textPaneValue + buttonChoice + RIGHT_PARENTHESIS);
+            appendTextToPane(textPaneValue + SPACE + buttonChoice + RIGHT_PARENTHESIS);
+            writeHistory(buttonChoice, false);
         }
         else if (textPaneContainsEqualLeftAndRightParentheses())
         {
             appendTextToPane(textPaneValue + SPACE + buttonChoice + SPACE);
+            writeHistory(buttonChoice, false);
         }
         else if (isMinimumValue(values[valuesPosition])) {
             confirm(this, LOGGER, PRESSED + SPACE + buttonChoice + " Minimum number met");
@@ -2238,11 +2243,13 @@ public class Calculator extends JFrame
                 !programmerPanel.parenthesisClickCountIsEqual())
         {
             textPaneValue = textPaneValue.substring(0, textPaneValue.length()-1);
-            appendTextToPane(textPaneValue + buttonChoice + RIGHT_PARENTHESIS);
+            appendTextToPane(textPaneValue + SPACE + buttonChoice + RIGHT_PARENTHESIS);
+            writeHistory(buttonChoice, false);
         }
         else if (textPaneContainsEqualLeftAndRightParentheses())
         {
             appendTextToPane(textPaneValue + SPACE + buttonChoice + SPACE);
+            writeHistory(buttonChoice, false);
         }
         else if (isMaximumValue(values[valuesPosition])) {
             confirm(this, LOGGER, PRESSED + SPACE + buttonChoice + " Maximum number met");
@@ -2327,11 +2334,13 @@ public class Calculator extends JFrame
                 !programmerPanel.parenthesisClickCountIsEqual())
         {
             textPaneValue = textPaneValue.substring(0, textPaneValue.length()-1);
-            appendTextToPane(textPaneValue + buttonChoice + RIGHT_PARENTHESIS);
+            appendTextToPane(textPaneValue + SPACE + buttonChoice + RIGHT_PARENTHESIS);
+            writeHistory(buttonChoice, false);
         }
         else if (textPaneContainsEqualLeftAndRightParentheses())
         {
             appendTextToPane(textPaneValue + SPACE + buttonChoice + SPACE);
+            writeHistory(buttonChoice, false);
         }
         else if (isMinimumValue(values[valuesPosition])) {
             confirm(this, LOGGER, PRESSED + SPACE + buttonChoice + " Minimum number met");
@@ -2453,6 +2462,11 @@ public class Calculator extends JFrame
             }
             String expressionWithNewNumber = textPaneValue.substring(0, textPaneValue.length()-removeRightPar)
                     + buttonChoice + RIGHT_PARENTHESIS.repeat(removeRightPar);
+            expressionWithNewNumber = expressionWithNewNumber
+                    .replaceAll("\\s*" + Pattern.quote(ADDITION) + "\\s*", SPACE + ADDITION + SPACE)
+                    .replaceAll("\\s*" + Pattern.quote(SUBTRACTION) + "\\s*", SPACE + SUBTRACTION + SPACE)
+                    .replaceAll("\\s*" + Pattern.quote(MULTIPLICATION) + "\\s*", SPACE + MULTIPLICATION + SPACE)
+                    .replaceAll("\\s*" + Pattern.quote(DIVISION) + "\\s*", SPACE + DIVISION + SPACE);
             values[0] = expressionWithNewNumber;
             valuesPosition = 0;
             //setNegativeNumber(isNegativeNumber(values[0]));
@@ -2979,7 +2993,9 @@ public class Calculator extends JFrame
     public void writeContinuedHistory(String prevOperation, String operation, Object result, boolean addContinuedOperationToEnd)
     {
         LOGGER.info("Writing continued history");
-        var paneValue = addThousandsDelimiter(values[0], getThousandsDelimiter()) + SPACE + operation + SPACE + addThousandsDelimiter(values[1], getThousandsDelimiter()) + SPACE + EQUALS + SPACE + addThousandsDelimiter(String.valueOf(result), getThousandsDelimiter());
+        var paneValue = pemdasIsActive
+                ? addThousandsDelimiter(values[0], getThousandsDelimiter()) + SPACE + prevOperation + SPACE + result
+                : addThousandsDelimiter(values[0], getThousandsDelimiter()) + SPACE + operation + SPACE + addThousandsDelimiter(values[1], getThousandsDelimiter()) + SPACE + EQUALS + SPACE + addThousandsDelimiter(String.valueOf(result), getThousandsDelimiter());
         if (addContinuedOperationToEnd) {
             paneValue += SPACE + prevOperation;
         }
