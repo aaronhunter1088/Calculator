@@ -53,7 +53,7 @@ public class Texts
     public static final String SPACE = " ";
     public static final String SQUARED = "x²";
     public static final String CUBED = "x³";
-    public static final String TO_THE_POWER_OF = "xʸ";
+    public static final String X_TO_THE_POWER_OF_Y = "xʸ";
     public static final String EXPONENT_TWO = "²";
     public static final String YES = "YES";
     public static final String NO = "NO";
@@ -145,6 +145,20 @@ public class Texts
     public static final String PUSHED_CLEAR = "Pushed clear";
     public static final String NEWLINE = "\n";
     public static final String UNDERSCORE = "_";
+    public static final String SIN = "sin";
+    public static final String COS = "cos";
+    public static final String TAN = "tan";
+    public static final String SINH = "sinh";
+    public static final String COSH = "cosh";
+    public static final String TANH = "tanh";
+    public static final String SQUARE_ROOT_SYMBOL = "√";
+    public static final String TEN_TO_THE_POWER_OF_X = "10ˣ";
+    public static final String LOG = "log";
+    public static final String EXPONENTIAL = "eˣ";
+    public static final String MODULUS_SYMBOL = "mod";
+    public static final String PI_SYMBOL = "π";
+    public static final String PI = "π";
+    public static final String FACTORIAL = "!";
     // TODO: Update values according to ??
     public static final String MAX_VALUE = "9999999";
     public static final String MIN_VALUE = "-9999999";

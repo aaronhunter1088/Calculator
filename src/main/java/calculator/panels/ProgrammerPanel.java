@@ -48,16 +48,24 @@ public class ProgrammerPanel extends JPanel
     // Programmer specific buttons
     final protected JButton
             buttonModulus = new JButton(MODULUS),
-            buttonLeftParenthesis = new JButton(LEFT_PARENTHESIS), buttonRightParenthesis = new JButton(RIGHT_PARENTHESIS),
-            buttonRotateLeft = new JButton(ROL), buttonRotateRight = new JButton(ROR),
-            buttonOr = new JButton(OR), buttonXor = new JButton(XOR),
-            buttonShiftLeft = new JButton(LSH), buttonShiftRight = new JButton(RSH),
-            buttonNot = new JButton(NOT), buttonAnd = new JButton(AND),
-            buttonA = new JButton(A), buttonB = new JButton(B),
-            buttonC = new JButton(C), buttonD = new JButton(D),
-            buttonE = new JButton(E), buttonF = new JButton(F),
-            buttonBytes = new JButton(BYTE.toUpperCase()), buttonBases = new JButton(BASE.toUpperCase()),
-            buttonShift = new JButton(SHIFT);
+            // parentheses
+            buttonRotateLeft = new JButton(ROL),
+            buttonRotateRight = new JButton(ROR),
+            buttonOr = new JButton(OR),
+            buttonXor = new JButton(XOR),
+            buttonShiftLeft = new JButton(LSH),
+            buttonShiftRight = new JButton(RSH),
+            buttonNot = new JButton(NOT),
+            buttonAnd = new JButton(AND),
+            buttonA = new JButton(A),
+            buttonB = new JButton(B),
+            buttonC = new JButton(C),
+            buttonD = new JButton(D),
+            buttonE = new JButton(E),
+            buttonF = new JButton(F),
+            buttonBytes = new JButton(BYTE.toUpperCase()),
+            buttonBases = new JButton(BASE.toUpperCase());
+
     protected Calculator calculator;
     protected GridBagConstraints constraints;
     protected JPanel programmerPanel;
@@ -332,7 +340,7 @@ public class ProgrammerPanel extends JPanel
         calculator.addComponent(this, constraints, calculator.getButtonsPanel(), buttonXor, 0, 3);
         calculator.addComponent(this, constraints, calculator.getButtonsPanel(), buttonNot, 0, 4);
         calculator.addComponent(this, constraints, calculator.getButtonsPanel(), buttonAnd, 0, 5);
-        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), buttonShift, 1, 0);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonShift(), 1, 0);
         calculator.addComponent(this, constraints, calculator.getButtonsPanel(), buttonModulus, 1, 1);
         calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonClearEntry(), 1, 2);
         calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonClear(), 1, 3);
@@ -356,8 +364,8 @@ public class ProgrammerPanel extends JPanel
         calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButton2(), 4, 3);
         calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButton3(), 4, 4);
         calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonAdd(), 4, 5);
-        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), buttonLeftParenthesis, 5, 0);
-        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), buttonRightParenthesis, 5, 1);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonLeftParenthesis(), 5, 0);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonRightParenthesis(), 5, 1);
         calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonNegate(), 5, 2);
         calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButton0(), 5, 3);
         calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonDecimal(), 5, 4);
@@ -388,12 +396,12 @@ public class ProgrammerPanel extends JPanel
         buttonModulus.addActionListener(this::performModulusButtonAction);
         LOGGER.debug("Modulus button configured");
 
-        buttonLeftParenthesis.setName(LEFT_PARENTHESIS);
-        buttonLeftParenthesis.addActionListener(this::performLeftParenthesisButtonAction);
-        LOGGER.debug("Right Parenthesis button configured");
+        calculator.getButtonLeftParenthesis().setName(LEFT_PARENTHESIS);
+        calculator.getButtonLeftParenthesis().addActionListener(this::performLeftParenthesisButtonAction);
+        LOGGER.debug("Left Parenthesis button configured");
 
-        buttonRightParenthesis.setName(RIGHT_PARENTHESIS);
-        buttonRightParenthesis.addActionListener(this::performRightParenthesisButtonAction);
+        calculator.getButtonRightParenthesis().setName(RIGHT_PARENTHESIS);
+        calculator.getButtonRightParenthesis().addActionListener(this::performRightParenthesisButtonAction);
         LOGGER.debug("Right Parenthesis button configured");
 
         buttonRotateLeft.setName(ROL);
@@ -429,8 +437,8 @@ public class ProgrammerPanel extends JPanel
         LOGGER.debug("And button configured");
 
         enableDisableNumberButtonsBasedOnBase();
-        buttonShift.setName(SHIFT);
-        buttonShift.addActionListener(this::performShiftButtonAction);
+        calculator.getButtonShift().setName(SHIFT);
+        calculator.getButtonShift().addActionListener(this::performShiftButtonAction);
         LOGGER.debug("Shift button configured");
 
         buttonBytes.setName(BYTE + LOWER_CASE_S);
@@ -518,9 +526,9 @@ public class ProgrammerPanel extends JPanel
      */
     public List<JButton> getAllProgrammerOperatorButtons()
     {
-        return Arrays.asList(buttonModulus, buttonLeftParenthesis, buttonRightParenthesis,
+        return Arrays.asList(buttonModulus, calculator.getButtonLeftParenthesis(), calculator.getButtonRightParenthesis(),
                 buttonRotateLeft, buttonRotateRight, buttonOr, buttonXor, buttonShiftLeft,
-                buttonShiftRight, buttonNot, buttonAnd, buttonShift, buttonBytes, buttonBases);
+                buttonShiftRight, buttonNot, buttonAnd, calculator.getButtonShift(), buttonBytes, buttonBases);
     }
 
     /**

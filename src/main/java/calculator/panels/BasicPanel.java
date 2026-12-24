@@ -519,16 +519,26 @@ public class BasicPanel extends JPanel
         return calculator;
     }
 
+    public GridBagConstraints getConstraints()
+    {
+        return constraints;
+    }
+
+    public JPanel getBasicPanel()
+    {
+        return basicPanel;
+    }
+
+    public boolean isInitialized()
+    {
+        return isInitialized;
+    }
+
     /**************** SETTERS ****************/
     public void setCalculator(Calculator calculator)
     {
         this.calculator = calculator;
         LOGGER.debug("Calculator set");
-    }
-
-    public GridBagConstraints getConstraints()
-    {
-        return constraints;
     }
 
     public void setConstraints(GridBagConstraints constraints)
@@ -537,19 +547,9 @@ public class BasicPanel extends JPanel
         LOGGER.debug("Constraints set");
     }
 
-    public JPanel getBasicPanel()
-    {
-        return basicPanel;
-    }
-
     private void setBasicPanel(JPanel basicPanel)
     {
         this.basicPanel = basicPanel;
         LOGGER.debug("Basic Panel set");
-    }
-
-    public boolean isInitialized()
-    {
-        return isInitialized;
     }
 }

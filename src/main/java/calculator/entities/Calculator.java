@@ -85,23 +85,42 @@ public class Calculator extends JFrame
     private static final Logger LOGGER = LogManager.getLogger(Calculator.class.getSimpleName());
     // Buttons used by multiple panels
     private final JButton
-            button0 = new JButton(ZERO), button1 = new JButton(ONE),
-            button2 = new JButton(TWO), button3 = new JButton(THREE),
-            button4 = new JButton(FOUR), button5 = new JButton(FIVE),
-            button6 = new JButton(SIX), button7 = new JButton(SEVEN),
-            button8 = new JButton(EIGHT), button9 = new JButton(NINE),
-            buttonClear = new JButton(CLEAR), buttonClearEntry = new JButton(CLEAR_ENTRY),
-            buttonDelete = new JButton(DELETE), buttonDecimal = new JButton(DECIMAL),
-            buttonFraction = new JButton(FRACTION), buttonPercent = new JButton(PERCENT),
-            buttonSquareRoot = new JButton(SQUARE_ROOT), buttonMemoryClear = new JButton(MEMORY_CLEAR),
-            buttonMemoryRecall = new JButton(MEMORY_RECALL), buttonMemoryStore = new JButton(MEMORY_STORE),
-            buttonMemoryAddition = new JButton(MEMORY_ADD), buttonMemorySubtraction = new JButton(MEMORY_SUBTRACT),
-            buttonHistory = new JButton(HISTORY_CLOSED), buttonSquared = new JButton(SQUARED),
-            buttonAdd = new JButton(ADDITION), buttonSubtract = new JButton(SUBTRACTION),
-            buttonMultiply = new JButton(MULTIPLICATION), buttonDivide = new JButton(DIVISION),
-            buttonEquals = new JButton(EQUALS), buttonNegate = new JButton(NEGATE),
-    // Used in programmer and converter... until an official button is determined
-    buttonBlank1 = new JButton(EMPTY), buttonBlank2 = new JButton(EMPTY);
+            button0 = new JButton(ZERO),
+            button1 = new JButton(ONE),
+            button2 = new JButton(TWO),
+            button3 = new JButton(THREE),
+            button4 = new JButton(FOUR),
+            button5 = new JButton(FIVE),
+            button6 = new JButton(SIX),
+            button7 = new JButton(SEVEN),
+            button8 = new JButton(EIGHT),
+            button9 = new JButton(NINE),
+            buttonClear = new JButton(CLEAR),
+            buttonClearEntry = new JButton(CLEAR_ENTRY),
+            buttonDelete = new JButton(DELETE),
+            buttonDecimal = new JButton(DECIMAL),
+            buttonFraction = new JButton(FRACTION),
+            buttonPercent = new JButton(PERCENT),
+            buttonSquareRoot = new JButton(SQUARE_ROOT),
+            buttonMemoryClear = new JButton(MEMORY_CLEAR),
+            buttonMemoryRecall = new JButton(MEMORY_RECALL),
+            buttonMemoryStore = new JButton(MEMORY_STORE),
+            buttonMemoryAddition = new JButton(MEMORY_ADD),
+            buttonMemorySubtraction = new JButton(MEMORY_SUBTRACT),
+            buttonHistory = new JButton(HISTORY_CLOSED),
+            buttonSquared = new JButton(SQUARED),
+            buttonAdd = new JButton(ADDITION),
+            buttonSubtract = new JButton(SUBTRACTION),
+            buttonMultiply = new JButton(MULTIPLICATION),
+            buttonDivide = new JButton(DIVISION),
+            buttonEquals = new JButton(EQUALS),
+            buttonNegate = new JButton(NEGATE),
+            // Used in programmer and converter... until an official button is determined
+            buttonBlank1 = new JButton(EMPTY),
+            buttonBlank2 = new JButton(EMPTY),
+            buttonLeftParenthesis = new JButton(LEFT_PARENTHESIS),
+            buttonRightParenthesis = new JButton(RIGHT_PARENTHESIS),
+            buttonShift = new JButton(SHIFT);
     private final BasicPanel basicPanel;
     private final ProgrammerPanel programmerPanel;
     private final ScientificPanel scientificPanel;
@@ -467,6 +486,7 @@ public class Calculator extends JFrame
         switch (calculatorView) {
             case VIEW_BASIC -> historyTextPane.setSize(new Dimension(70, 200)); // sets size at start
             case VIEW_PROGRAMMER -> historyTextPane.setSize(new Dimension(70, 205)); // sets size at start
+            case VIEW_SCIENTIFIC -> historyTextPane.setSize(new Dimension(70, 205)); // sets size at start
         }
         // set background and border based on look
         if (calculatorStyle.equals(MOTIF)) {
@@ -476,7 +496,7 @@ public class Calculator extends JFrame
             historyTextPane.setBackground(Color.WHITE);
             historyTextPane.setBorder(new LineBorder(Color.BLACK));
         }
-        if (List.of(VIEW_BASIC, VIEW_PROGRAMMER).contains(calculatorView)) {
+        if (List.of(VIEW_BASIC, VIEW_PROGRAMMER, VIEW_SCIENTIFIC).contains(calculatorView)) {
             LOGGER.debug("History TextPane configured");
         } else {
             LOGGER.warn("No history panel has been set up for the panel:{}", calculatorView.getName());
@@ -592,26 +612,36 @@ public class Calculator extends JFrame
     {
         LOGGER.debug("Configuring View menu...");
         JMenuItem basic = new JMenuItem(VIEW_BASIC.getView());
-        JMenuItem programmer = new JMenuItem(VIEW_PROGRAMMER.getView());
-        JMenuItem date = new JMenuItem(VIEW_DATE.getView());
-        JMenu converterMenu = new JMenu(VIEW_CONVERTER.getView());
         basic.setFont(mainFont);
         basic.setName(VIEW_BASIC.getView());
         basic.addActionListener(action -> performViewMenuAction(action, VIEW_BASIC));
+
+        JMenuItem programmer = new JMenuItem(VIEW_PROGRAMMER.getView());
         programmer.setFont(mainFont);
         programmer.setName(VIEW_PROGRAMMER.getView());
         programmer.addActionListener(action -> performViewMenuAction(action, VIEW_PROGRAMMER));
+
+        JMenuItem scientific = new JMenuItem(VIEW_SCIENTIFIC.getView());
+        scientific.setFont(mainFont);
+        scientific.setName(VIEW_SCIENTIFIC.getView());
+        scientific.addActionListener(action -> performViewMenuAction(action, VIEW_SCIENTIFIC));
+
+        JMenuItem date = new JMenuItem(VIEW_DATE.getView());
         date.setFont(mainFont);
         date.setName(VIEW_DATE.getView());
         date.addActionListener(action -> performViewMenuAction(action, VIEW_DATE));
+
         JMenuItem angleConverter = new JMenuItem(ANGLE.getValue());
         angleConverter.setFont(mainFont);
         angleConverter.setName(ANGLE.getValue());
         angleConverter.addActionListener(action -> performViewMenuAction(action, ANGLE));
+
         JMenuItem areaConverter = new JMenuItem(AREA.getValue()); // The converterMenu is a menu of more choices
         areaConverter.setFont(mainFont);
         areaConverter.setName(AREA.getValue());
         areaConverter.addActionListener(action -> performViewMenuAction(action, AREA));
+
+        JMenu converterMenu = new JMenu(VIEW_CONVERTER.getView());
         converterMenu.setFont(mainFont);
         converterMenu.setName(VIEW_CONVERTER.getView());
         converterMenu.add(angleConverter);
@@ -622,6 +652,7 @@ public class Calculator extends JFrame
         viewMenu.setFont(mainFont);
         viewMenu.add(basic);
         viewMenu.add(programmer);
+        viewMenu.add(scientific);
         viewMenu.add(date);
         viewMenu.addSeparator();
         viewMenu.add(converterMenu);
@@ -739,6 +770,19 @@ public class Calculator extends JFrame
         setupMemoryButtons();
         setupCommonButtons();
         LOGGER.debug("Number buttons configured for Programmer Panel");
+    }
+
+    /**
+     * Configures the buttons used on the Scientific Panel
+     */
+    public void setupScientificPanelButtons()
+    {
+        setupNumberButtons();
+        LOGGER.debug("Number buttons configured for Scientific Panel");
+        setupMemoryButtons();
+        LOGGER.debug("Memory buttons configured for Scientific Panel");
+        setupCommonButtons();
+        LOGGER.debug("Common buttons configured for Scientific Panel");
     }
 
     /**
@@ -949,6 +993,8 @@ public class Calculator extends JFrame
             if (calculatorView.equals(VIEW_BASIC)) {
                 button.addActionListener(this::performNumberButtonAction);
             } else if (calculatorView.equals(VIEW_PROGRAMMER)) {
+                button.addActionListener(this::performNumberButtonAction);
+            } else if (calculatorView.equals(VIEW_SCIENTIFIC)) {
                 button.addActionListener(this::performNumberButtonAction);
             } else if (calculatorView.equals(VIEW_CONVERTER)) {
                 button.addActionListener(converterPanel::performNumberButtonActions);
@@ -1360,7 +1406,7 @@ public class Calculator extends JFrame
                 closeHistoryIfOpen(actionEvent);
             }
             case VIEW_SCIENTIFIC -> {
-                scientificPanel.setupScientificPanel();
+                scientificPanel.setupScientificPanel(this);
                 closeHistoryIfOpen(actionEvent);
             }
             case VIEW_DATE -> {
@@ -3641,6 +3687,11 @@ public class Calculator extends JFrame
                         .strip();
             }
         }
+        else if (calculatorView == VIEW_SCIENTIFIC) {
+            return textPane.getText()
+                    .replace(NEWLINE, EMPTY)
+                    .strip();
+        }
         else if (calculatorView == VIEW_CONVERTER) {
             LOGGER.info("Return value based on active textfield");
             if (converterPanel.isTextField1Selected()) {
@@ -3664,7 +3715,7 @@ public class Calculator extends JFrame
             }
         }
         else {
-            LOGGER.warn("Implement");
+            LOGGER.warn("Implement getTextPaneValue() for {}", calculatorView);
             return EMPTY;
         }
     }
@@ -3893,6 +3944,9 @@ public class Calculator extends JFrame
                 performHistoryAction(actionEvent);
             else if (calculatorView == VIEW_PROGRAMMER)
                 performHistoryAction(actionEvent);
+            else if (calculatorView == VIEW_SCIENTIFIC)
+                performHistoryAction(actionEvent);
+            else LOGGER.warn("Implement closeHistoryIfOpen for {} panel", calculatorView);
         }
     }
 
@@ -4026,6 +4080,21 @@ public class Calculator extends JFrame
     public JButton getButtonSquareRoot()
     {
         return buttonSquareRoot;
+    }
+
+    public JButton getButtonShift()
+    {
+        return buttonShift;
+    }
+
+    public JButton getButtonLeftParenthesis()
+    {
+        return buttonLeftParenthesis;
+    }
+
+    public JButton getButtonRightParenthesis()
+    {
+        return buttonRightParenthesis;
     }
 
     public JButton getButtonMemoryClear()

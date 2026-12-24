@@ -38,7 +38,7 @@ public class LoggingUtility
         logger.info("Confirm {} Results: {}", currentView, message);
         logger.info("----------------");
         switch (currentView) {
-            case VIEW_BASIC, VIEW_PROGRAMMER -> {
+            case VIEW_BASIC, VIEW_PROGRAMMER, VIEW_SCIENTIFIC -> {
                 String textPaneValue = calculator.getTextPaneValue();
                 if (currentView == VIEW_PROGRAMMER) {
                     CalculatorBase currentBase = calculator.getCalculatorBase();
@@ -104,10 +104,6 @@ public class LoggingUtility
                     logger.info("is dot clickable: {}", calculator.isDecimalEnabled() ? YES.toLowerCase() : NO.toLowerCase());
                     logger.info("is value: '{}' negative?: {}", currentValue, isNegative ? YES.toLowerCase() : NO.toLowerCase());
                 }
-            }
-            case VIEW_SCIENTIFIC -> {
-                // TODO: add to first case once ready
-                logger.warn("Confirm message not setup for {}", currentView);
             }
             case VIEW_CONVERTER -> {
                 logger.info("Converter: {}", calculator.getConverterPanel().getConverterType());
