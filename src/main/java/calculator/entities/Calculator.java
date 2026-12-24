@@ -392,46 +392,38 @@ public class Calculator extends JFrame
     public void setupTextPane()
     {
         LOGGER.debug("Configuring textPane...");
+        textPane.setEditable(false);
+        textPane.setFont(mainFont);
+        textPane.setText(EMPTY);
+        SimpleAttributeSet alignRight = new SimpleAttributeSet();
+        StyleConstants.setAlignment(alignRight, StyleConstants.ALIGN_RIGHT);
         if (calculatorView == VIEW_BASIC) {
-            SimpleAttributeSet attribs = new SimpleAttributeSet();
-            StyleConstants.setAlignment(attribs, StyleConstants.ALIGN_RIGHT);
             textPane.setPreferredSize(new Dimension(70, 30));
-            textPane.setText(EMPTY);
-            textPane.setParagraphAttributes(attribs, true);
+            textPane.setParagraphAttributes(alignRight, true);
         } else if (calculatorView == VIEW_PROGRAMMER) {
+            SimpleAttributeSet alignLeft = new SimpleAttributeSet();
+            StyleConstants.setAlignment(alignLeft, StyleConstants.ALIGN_LEFT);
             String[] initString = {
                     programmerPanel.displayByteAndBase() + NEWLINE,
                     values[valuesPosition] + NEWLINE
             };
-            String[] alignmentStyles = {"alignLeft", "alignRight"};
-            textPane.setText(EMPTY);
+            SimpleAttributeSet[] alignmentStyles = {
+                    alignLeft,
+                    alignRight
+            };
             StyledDocument doc = textPane.getStyledDocument();
-            // Styles
-            Style regular = doc.addStyle("regular", StyleContext.getDefaultStyleContext().getStyle(StyleContext.DEFAULT_STYLE));
-            StyleConstants.setFontFamily(regular, mainFont.getFamily());
-            StyleConstants.setFontSize(regular, mainFont.getSize()); // ensure same size as mainFont
-            // Add alignment styles (apply font explicitly so inheritance isn't required)
-            Style alignLeft = doc.addStyle("alignLeft", regular);
-            StyleConstants.setAlignment(alignLeft, StyleConstants.ALIGN_LEFT);
-            StyleConstants.setFontFamily(alignLeft, mainFont.getFamily());
-            StyleConstants.setFontSize(alignLeft, mainFont.getSize());
-
-            Style alignRight = doc.addStyle("alignRight", regular);
-            StyleConstants.setAlignment(alignRight, StyleConstants.ALIGN_RIGHT);
-            StyleConstants.setFontFamily(alignRight, mainFont.getFamily());
-            StyleConstants.setFontSize(alignRight, mainFont.getSize());
-
             try {
                 for (int i = 0; i < initString.length; i++) {
-                    String styleName = alignmentStyles[i % alignmentStyles.length];
-                    Style styleToUse = doc.getStyle(styleName);
-                    LOGGER.debug("Style @ {}: {} for string: {}", i, styleName, initString[i]);
-                    // Insert using the same AttributeSet and then set paragraph attributes using that same AttributeSet
-                    doc.insertString(doc.getLength(), initString[i], styleToUse);
-                    doc.setParagraphAttributes(doc.getLength() - initString[i].length(),
+                    int offset = doc.getLength();
+
+                    doc.insertString(offset, initString[i], null);
+
+                    doc.setParagraphAttributes(
+                            offset,
                             initString[i].length(),
-                            styleToUse,
-                            false);
+                            alignmentStyles[i],
+                            true
+                    );
                 }
             }
             catch (Exception e) {
@@ -446,8 +438,6 @@ public class Calculator extends JFrame
             textPane.setBackground(Color.WHITE);
             textPane.setBorder(new LineBorder(Color.BLACK));
         }
-        textPane.setEditable(false);
-        textPane.setFont(mainFont);
         LOGGER.debug("TextPane configured");
     }
 
