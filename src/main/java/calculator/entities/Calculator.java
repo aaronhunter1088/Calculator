@@ -1358,8 +1358,8 @@ public class Calculator extends JFrame
         LOGGER.debug("Switching to panel: {}", newPanel.getName());
         setTitle(newPanel.getName());
         updatePanel(newPanel, actionEvent);
-        setSize(currentPanel.getSize());
-        setMinimumSize(currentPanel.getSize());
+        setMinimumSize(currentPanel.isMinimumSizeSet() ? currentPanel.getMinimumSize() : currentPanel.getSize());
+        pack();
     }
 
     /**
@@ -1802,16 +1802,17 @@ public class Calculator extends JFrame
             default -> null;
         };
         if (currentPanel != null && panelContainer != null) {
+            int buttonsRow = calculatorView == VIEW_SCIENTIFIC ? 3 : 2;
             if (HISTORY_OPEN.equals(buttonHistory.getText())) {
                 LOGGER.debug("Closing History");
                 buttonHistory.setText(HISTORY_CLOSED);
                 panelContainer.remove(historyPanel);
-                addComponent(currentPanel, currentConstraints, panelContainer, buttonsPanel, 2, 0);
+                addComponent(currentPanel, currentConstraints, panelContainer, buttonsPanel, buttonsRow, 0);
             } else {
                 LOGGER.debug("Opening history");
                 buttonHistory.setText(HISTORY_OPEN);
                 panelContainer.remove(buttonsPanel);
-                addComponent(currentPanel, currentConstraints, panelContainer, historyPanel, 2, 0);
+                addComponent(currentPanel, currentConstraints, panelContainer, historyPanel, buttonsRow, 0);
             }
             updateLookAndFeel();
         } else {
