@@ -154,7 +154,10 @@ public class Texts
     public static final String SQUARE_ROOT_SYMBOL = "√";
     public static final String TEN_TO_THE_POWER_OF_X = "10ˣ";
     public static final String LOG = "log";
-    public static final String EXPONENTIAL = "eˣ";
+    public static final String EXPONENT = "eˣ";
+    public static final String RAD = "RAD";
+    public static final String HYPERBOLIC = "HYP";
+    public static final String EXPONENTIAL = "F-E";
     public static final String MODULUS_SYMBOL = "mod";
     public static final String PI_SYMBOL = "π";
     public static final String PI = "π";

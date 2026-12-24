@@ -2,7 +2,6 @@ package calculator.panels;
 
 import calculator.entities.Calculator;
 import calculator.entities.CalculatorBase;
-import calculator.entities.Texts;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -38,6 +37,9 @@ public class ScientificPanel extends JPanel
     private static final Logger LOGGER = LogManager.getLogger(ScientificPanel.class.getSimpleName());
     // Scientific specific buttons
     private JButton
+            buttonAngle = new JButton(RAD),
+            buttonHyperbolic = new JButton(HYPERBOLIC),
+            buttonExponential = new JButton(EXPONENTIAL),
             buttonSquared = new JButton(SQUARED),
             buttonVariableSquared = new JButton(X_TO_THE_POWER_OF_Y),
             buttonSin = new JButton(SIN),
@@ -46,14 +48,15 @@ public class ScientificPanel extends JPanel
             buttonSquareRoot = new JButton(SQUARE_ROOT_SYMBOL),
             buttonTenToThePowerOfX = new JButton(TEN_TO_THE_POWER_OF_X),
             buttonLog = new JButton(LOG),
-            buttonExponential = new JButton(EXPONENTIAL),
+            buttonExponent = new JButton(EXPONENT),
             buttonModulus = new JButton(MODULUS),
             buttonPi = new JButton(PI),
             buttonFactorial = new JButton(FACTORIAL);
 
     private Calculator calculator;
     private GridBagConstraints constraints;
-    private JPanel scientificPanel;
+    private JPanel scientificPanel,
+                   scientificSettingsPanel;
     private boolean isInitialized;
     private CalculatorBase calculatorBase = BASE_DECIMAL;
     private CalculatorBase previousBase = null;
@@ -89,11 +92,15 @@ public class ScientificPanel extends JPanel
         if (!isInitialized) {
             setCalculator(calculator);
             setScientificPanel(new JPanel(new GridBagLayout()));
+            setScientificSettingsPanel(new JPanel(new GridBagLayout()));
             scientificPanel.setName("ScientificPanel");
+            scientificSettingsPanel.setName("ScientificSettingsPanel");
             setLayout(new GridBagLayout());
             setConstraints(new GridBagConstraints());
-            setSize(new Dimension(200, 336)); // sets main size
-            setMinimumSize(new Dimension(200, 336)); // sets minimum size
+            setSize(new Dimension(227, 383)); // sets main size
+            setMinimumSize(new Dimension(227, 383)); // sets minimum size
+            scientificPanel.setSize(new Dimension(227, 383)); // sets main size
+            scientificPanel.setMinimumSize(new Dimension(227, 383)); // sets minimum size
         }
         setupScientificPanelComponents();
         addComponentsToPanel();
@@ -137,18 +144,64 @@ public class ScientificPanel extends JPanel
     {
         calculator.addComponent(this, constraints, scientificPanel, calculator.getTextPane(), 0, 0, new Insets(1, 1, 1, 1), 5, 1, 0, 0, GridBagConstraints.HORIZONTAL, 0);
 
+        calculator.addComponent(this, constraints, scientificSettingsPanel, buttonAngle,0, new Insets(1, 1, 0, 0));
+        calculator.addComponent(this, constraints, scientificSettingsPanel, buttonHyperbolic, 1, new Insets(1, 0, 0, 0));
+        calculator.addComponent(this, constraints, scientificSettingsPanel, buttonExponential, 2, new Insets(1, 0, 0, 1));
+        calculator.addComponent(this, constraints, scientificPanel, scientificSettingsPanel, 1, 0, new Insets(0, 0, 0, 0), 5, 1, 0, 0, GridBagConstraints.HORIZONTAL, 0);
+
         calculator.addComponent(this, constraints, calculator.getMemoryPanel(), calculator.getButtonMemoryStore(), 0, new Insets(0, 1, 0, 0));
         calculator.addComponent(this, constraints, calculator.getMemoryPanel(), calculator.getButtonMemoryRecall(), 1, new Insets(0, 0, 0, 0));
         calculator.addComponent(this, constraints, calculator.getMemoryPanel(), calculator.getButtonMemoryClear(), 2, new Insets(0, 0, 0, 0));
         calculator.addComponent(this, constraints, calculator.getMemoryPanel(), calculator.getButtonMemoryAddition(), 3, new Insets(0, 0, 0, 0));
-        calculator.addComponent(this, constraints, calculator.getMemoryPanel(), calculator.getButtonMemorySubtraction(), 4, new Insets(0, 0, 0, 0)); // right:1
-        calculator.addComponent(this, constraints, calculator.getMemoryPanel(), calculator.getButtonHistory(), 5, new Insets(0, 0, 0, 1));
+        calculator.addComponent(this, constraints, calculator.getMemoryPanel(), calculator.getButtonMemorySubtraction(), 4, new Insets(0, 0, 0, 0));
+        calculator.addComponent(this, constraints, calculator.getMemoryPanel(), calculator.getButtonHistory(), 5, new Insets(0, 0, 0, 1)); // right:1
 
-        calculator.addComponent(this, constraints, scientificPanel, calculator.getMemoryPanel(), 1, 0, new Insets(0, 0, 0, 0), 1, 1, 1.0, 1.0, 0, 0);
+        calculator.addComponent(this, constraints, scientificPanel, calculator.getMemoryPanel(), 2, 0, new Insets(0, 0, 0, 0), 1, 1, 0, 0, GridBagConstraints.HORIZONTAL, 0);
 
         calculator.getButtonsPanel().removeAll();
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), buttonSquared, 0, 0);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), buttonVariableSquared, 0, 1);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), buttonSin, 0, 2);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), buttonCos, 0, 3);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), buttonTan, 0, 4);
 
-        calculator.addComponent(this, constraints, scientificPanel, calculator.getButtonsPanel(), 2, 0);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), buttonSquareRoot, 1, 0);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), buttonTenToThePowerOfX, 1, 1);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), buttonLog, 1, 2);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), buttonExponent, 1, 3);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), buttonModulus, 1, 4);
+
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonShift(), 2, 0);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonClearEntry(), 2, 1);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonClear(), 2, 2);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonDelete(), 2, 3);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonDivide(), 2, 4);
+
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), buttonPi, 3, 0);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButton7(), 3, 1);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButton8(), 3, 2);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButton9(), 3, 3);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonMultiply(), 3, 4);
+
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), buttonFactorial, 4, 0);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButton4(), 4, 1);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButton5(), 4, 2);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButton6(), 4, 3);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonSubtract(), 4, 4);
+
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonNegate(), 5, 0);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButton1(), 5, 1);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButton2(), 5, 2);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButton3(), 5, 3);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonAdd(), 5, 4);
+
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonLeftParenthesis(), 6, 0);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonRightParenthesis(), 6, 1);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButton0(), 6, 2);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonDecimal(), 6, 3);
+        calculator.addComponent(this, constraints, calculator.getButtonsPanel(), calculator.getButtonEquals(), 6, 4);
+
+        calculator.addComponent(this, constraints, scientificPanel, calculator.getButtonsPanel(), 3, 0);
 
         calculator.addComponent(this, constraints, scientificPanel);
         LOGGER.info("Buttons added to the frame");
@@ -161,7 +214,9 @@ public class ScientificPanel extends JPanel
     public void setupScientificPanelButtons()
     {
         LOGGER.debug("Configuring Scientific Panel buttons...");
-        Stream.of(getAllScientificOperatorButtons())
+        Stream.of(getAllScientificOperatorButtons(),
+                  calculator.getNumberButtons(),
+                  calculator.getCommonButtons())
                 .flatMap(Collection::stream)
                 .toList().forEach(button -> {
                     button.setFont(mainFont);
@@ -201,8 +256,8 @@ public class ScientificPanel extends JPanel
         buttonLog.addActionListener(this::performLogButtonAction);
         LOGGER.debug("Log button configured");
 
-        buttonExponential.setName(EXPONENTIAL);
-        buttonExponential.addActionListener(this::performExponentialButtonAction);
+        buttonExponent.setName(EXPONENT);
+        buttonExponent.addActionListener(this::performExponentialButtonAction);
         LOGGER.debug("Exponential button configured");
 
         buttonModulus.setName(MODULUS);
@@ -243,7 +298,7 @@ public class ScientificPanel extends JPanel
     {
         return Arrays.asList(buttonSquared, buttonVariableSquared, buttonSin,
                 buttonCos, buttonTan, buttonSquareRoot,
-                buttonTenToThePowerOfX, buttonLog, buttonExponential,
+                buttonTenToThePowerOfX, buttonLog, buttonExponent,
                 buttonModulus, calculator.getButtonShift(), buttonPi, buttonFactorial,
                 calculator.getButtonLeftParenthesis(), calculator.getButtonRightParenthesis());
     }
@@ -396,6 +451,12 @@ public class ScientificPanel extends JPanel
     {
         this.scientificPanel = scientificPanel;
         LOGGER.debug("Scientific Panel set");
+    }
+
+    private void setScientificSettingsPanel(JPanel scientificSettingsPanel)
+    {
+        this.scientificSettingsPanel = scientificSettingsPanel;
+        LOGGER.debug("Scientific Settings Panel set");
     }
 
     /**

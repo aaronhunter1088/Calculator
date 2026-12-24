@@ -416,7 +416,7 @@ public class Calculator extends JFrame
         textPane.setText(EMPTY);
         SimpleAttributeSet alignRight = new SimpleAttributeSet();
         StyleConstants.setAlignment(alignRight, StyleConstants.ALIGN_RIGHT);
-        if (calculatorView == VIEW_BASIC) {
+        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_SCIENTIFIC) {
             textPane.setPreferredSize(new Dimension(70, 30));
             textPane.setParagraphAttributes(alignRight, true);
         } else if (calculatorView == VIEW_PROGRAMMER) {
