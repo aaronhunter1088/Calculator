@@ -395,8 +395,7 @@ public class ScientificPanel extends JPanel
 
     public void performSquareRootButtonAction(ActionEvent actionEvent)
     {
-        String buttonChoice = actionEvent.getActionCommand();
-        logActionButton(buttonChoice, LOGGER);
+        calculator.performSquareRootButtonAction(actionEvent);
     }
 
     public void performTenToThePowerOfXButtonAction(ActionEvent actionEvent)

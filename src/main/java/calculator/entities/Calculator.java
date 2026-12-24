@@ -908,63 +908,71 @@ public class Calculator extends JFrame
         LOGGER.debug("Fraction button configured");
 
         buttonClearEntry.setName(CLEAR_ENTRY);
-        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_PROGRAMMER) {
+        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_PROGRAMMER
+            || calculatorView == VIEW_SCIENTIFIC) {
             buttonClearEntry.addActionListener(this::performClearEntryButtonAction);
         }
         LOGGER.debug("ClearEntry button configured");
 
         buttonClear.setName(CLEAR);
-        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_PROGRAMMER) {
+        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_PROGRAMMER
+            || calculatorView == VIEW_SCIENTIFIC) {
             buttonClear.addActionListener(this::performClearButtonAction);
         }
         LOGGER.debug("Clear button configured");
 
         buttonDelete.setName(DELETE);
-        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_PROGRAMMER) {
+        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_PROGRAMMER
+            || calculatorView == VIEW_SCIENTIFIC) {
             buttonDelete.addActionListener(this::performDeleteButtonAction);
         }
-//        else if (calculatorView == VIEW_PROGRAMMER)
-//        { buttonDelete.addActionListener(programmerPanel::performDeleteButtonAction); }
         LOGGER.debug("Delete button configured");
 
         buttonDivide.setName(DIVISION);
-        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_PROGRAMMER) {
+        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_PROGRAMMER
+            || calculatorView == VIEW_SCIENTIFIC) {
             buttonDivide.addActionListener(this::performDivideButtonAction);
         }
         LOGGER.debug("Divide button configured");
 
         buttonMultiply.setName(MULTIPLICATION);
-        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_PROGRAMMER) {
+        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_PROGRAMMER
+            || calculatorView == VIEW_SCIENTIFIC) {
             buttonMultiply.addActionListener(this::performMultiplyButtonAction);
         }
         LOGGER.debug("Multiply button configured");
 
         buttonSubtract.setName(SUBTRACTION);
-        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_PROGRAMMER) {
+        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_PROGRAMMER
+            || calculatorView == VIEW_SCIENTIFIC) {
             buttonSubtract.addActionListener(this::performSubtractButtonAction);
         }
         LOGGER.debug("Subtract button configured");
 
         buttonAdd.setName(ADDITION);
-        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_PROGRAMMER) {
+        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_PROGRAMMER
+            || calculatorView == VIEW_SCIENTIFIC) {
             buttonAdd.addActionListener(this::performAddButtonAction);
         }
         LOGGER.debug("Addition button configured");
 
         buttonNegate.setName(NEGATE);
-        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_PROGRAMMER) {
+        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_PROGRAMMER
+            || calculatorView == VIEW_SCIENTIFIC) {
             buttonNegate.addActionListener(this::performNegateButtonAction);
         }
         LOGGER.debug("Negate button configured");
 
         buttonDecimal.setName(DECIMAL);
-        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_PROGRAMMER) {
+        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_PROGRAMMER
+            || calculatorView == VIEW_SCIENTIFIC) {
             buttonDecimal.addActionListener(this::performDecimalButtonAction);
         }
         LOGGER.debug("Decimal button configured");
 
         buttonEquals.setName(EQUALS);
-        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_PROGRAMMER) {
+        if (calculatorView == VIEW_BASIC || calculatorView == VIEW_PROGRAMMER
+            || calculatorView == VIEW_SCIENTIFIC) {
             buttonEquals.addActionListener(this::performEqualsButtonAction);
         }
         LOGGER.debug("Equals button configured");
@@ -3928,6 +3936,10 @@ public class Calculator extends JFrame
             appendTextToPane(EMPTY);
         } else if (calculatorView == VIEW_PROGRAMMER) {
             programmerPanel.appendTextForProgrammerPanel(EMPTY);
+        } else if (calculatorView == VIEW_SCIENTIFIC) {
+            appendTextToPane(EMPTY);
+        } else {
+            LOGGER.warn("Implement clearing text for " + calculatorView + " here");
         }
         buttonDecimal.setEnabled(true); // natural side effect of clearing textPane
     }
