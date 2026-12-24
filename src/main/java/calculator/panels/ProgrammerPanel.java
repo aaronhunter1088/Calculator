@@ -749,9 +749,11 @@ public class ProgrammerPanel extends JPanel
             calculator.appendTextToPane(ENTER_A_NUMBER);
             confirm(calculator, LOGGER, "Cannot perform " + LSH);
         } else {
+            calculator.setCalculatorBase(BASE_BINARY);
             String leftShiftResult = performLeftShift();
-            //String convertedResult = BASE_BINARY == calculator.getCalculatorBase() ? calculator.convertFromBaseToBase(BASE_BINARY, calculator.getCalculatorBase(), leftShiftResult) : leftShiftResult;
-            calculator.appendTextToPane(leftShiftResult);
+            getButtonBytes().setEnabled(true);
+            enableDisableNumberButtonsBasedOnBase();
+            calculator.appendTextToPane(separateBits(leftShiftResult));
             calculator.getValues()[calculator.getValuesPosition()] = calculator.convertFromBaseToBase(BASE_BINARY, BASE_DECIMAL, leftShiftResult);
             calculator.writeHistory(buttonChoice, false);
             confirm(calculator, LOGGER, LSH + " performed");
@@ -782,8 +784,8 @@ public class ProgrammerPanel extends JPanel
         String shiftedAndConverted = calculator.convertFromBaseToBase(BASE_BINARY, BASE_DECIMAL, valueShiftedLeft);
         LOGGER.debug("shifted left: {} or {} converted", valueShiftedLeft, shiftedAndConverted);
         valueShiftedLeft = switch (calculator.getCalculatorBase()) {
-            case BASE_BINARY,
-                 BASE_OCTAL,
+            case BASE_BINARY -> valueShiftedLeft;
+            case BASE_OCTAL,
                  BASE_HEXADECIMAL -> {
                 if (!isMaximumValue(shiftedAndConverted)) {
                     yield shiftedAndConverted;
@@ -816,7 +818,10 @@ public class ProgrammerPanel extends JPanel
         else {
             String rightShiftResult = performRightShift();
             //String convertedResult = BASE_BINARY == calculator.getCalculatorBase() ? calculator.convertFromBaseToBase(BASE_BINARY, calculator.getCalculatorBase(), rightShiftResult) : rightShiftResult;
-            calculator.appendTextToPane(rightShiftResult);
+            calculator.setCalculatorBase(BASE_BINARY);
+            getButtonBytes().setEnabled(true);
+            enableDisableNumberButtonsBasedOnBase();
+            calculator.appendTextToPane(separateBits(rightShiftResult));
             calculator.getValues()[calculator.getValuesPosition()] = calculator.convertFromBaseToBase(BASE_BINARY, BASE_DECIMAL, rightShiftResult);
             calculator.writeHistory(buttonChoice, false);
             confirm(calculator, LOGGER, RSH + " performed");
@@ -1393,6 +1398,7 @@ public class ProgrammerPanel extends JPanel
                 calculator.setCalculatorBase(BASE_BINARY);
                 buttonBytes.setEnabled(true);
                 converted = calculator.convertValueToBinary(currentValue).toUpperCase();
+                converted = separateBits(converted);
             }
         }
         enableDisableNumberButtonsBasedOnBase();
@@ -1615,6 +1621,86 @@ public class ProgrammerPanel extends JPanel
         return calculator;
     }
 
+    public JButton getButtonA()
+    {
+        return buttonA;
+    }
+
+    public JButton getButtonB()
+    {
+        return buttonB;
+    }
+
+    public JButton getButtonC()
+    {
+        return buttonC;
+    }
+
+    public JButton getButtonD()
+    {
+        return buttonD;
+    }
+
+    public JButton getButtonE()
+    {
+        return buttonE;
+    }
+
+    public JButton getButtonF()
+    {
+        return buttonF;
+    }
+
+    public JButton getButtonShiftLeft()
+    {
+        return buttonShiftLeft;
+    }
+
+    public JButton getButtonShiftRight()
+    {
+        return buttonShiftRight;
+    }
+
+    public JButton getButtonOr()
+    {
+        return buttonOr;
+    }
+
+    public JButton getButtonXor()
+    {
+        return buttonXor;
+    }
+
+    public JButton getButtonNot()
+    {
+        return buttonNot;
+    }
+
+    public JButton getButtonAnd()
+    {
+        return buttonAnd;
+    }
+
+    public JButton getButtonRotateLeft()
+    {
+        return buttonRotateLeft;
+    }
+
+    public JButton getButtonRotateRight()
+    {
+        return buttonRotateRight;
+    }
+
+    public JButton getButtonBytes()
+    {
+        return buttonBytes;
+    }
+
+    public JButton getButtonBases()
+    {
+        return buttonBases;
+    }
+
     /* SETTERS */
     public void setCalculator(Calculator calculator)
     {
@@ -1658,36 +1744,6 @@ public class ProgrammerPanel extends JPanel
     public boolean isInitialized()
     {
         return isInitialized;
-    }
-
-    public JButton getButtonA()
-    {
-        return buttonA;
-    }
-
-    public JButton getButtonB()
-    {
-        return buttonB;
-    }
-
-    public JButton getButtonC()
-    {
-        return buttonC;
-    }
-
-    public JButton getButtonD()
-    {
-        return buttonD;
-    }
-
-    public JButton getButtonE()
-    {
-        return buttonE;
-    }
-
-    public JButton getButtonF()
-    {
-        return buttonF;
     }
 
     public int getLeftParenthesisClickCount()

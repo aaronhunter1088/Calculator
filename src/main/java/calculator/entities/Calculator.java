@@ -2783,17 +2783,20 @@ public class Calculator extends JFrame
      */
     public String getAppropriateValue()
     {
-        String currentNum = getValueAt();
-        if (!currentNum.isEmpty()) return currentNum;
-        if (valuesPosition == 1) currentNum = removeThousandsDelimiter(getTextPaneValue(), getThousandsDelimiter());
-        if (currentNum.isEmpty() && isNoOperatorActive())
-            currentNum = removeThousandsDelimiter(getTextPaneValue(), getThousandsDelimiter());
-        else if (!currentNum.isEmpty() && isOperatorActive())
-            currentNum = removeThousandsDelimiter(getValueWithoutAnyOperator(getTextPaneValue()), getThousandsDelimiter());
+        String valueAtPosition = getValueAt();
+        String textPaneValue = removeThousandsDelimiter(getTextPaneValue(), getThousandsDelimiter());
+        if (!valueAtPosition.isEmpty()) {
+           return valueAtPosition;
+        }
+        if (valuesPosition == 1) valueAtPosition = textPaneValue;
+        if (valueAtPosition.isEmpty() && isNoOperatorActive())
+            valueAtPosition = textPaneValue;
+        else if (!valueAtPosition.isEmpty() && isOperatorActive())
+            valueAtPosition = removeThousandsDelimiter(getValueWithoutAnyOperator(getTextPaneValue()), getThousandsDelimiter());
             // rare cases when v[0] & v[1] are empty but textPane has a value and operator is active
-        else if (currentNum.isEmpty() && isOperatorActive())
-            currentNum = removeThousandsDelimiter(getTextPaneValue(), getThousandsDelimiter());
-        return currentNum;
+        else if (valueAtPosition.isEmpty() && isOperatorActive())
+            valueAtPosition = textPaneValue;
+        return valueAtPosition;
     }
 
     /**
@@ -3331,6 +3334,7 @@ public class Calculator extends JFrame
         int base2Length = base2Number.length();
         int bits = determineBits(base2Length);
         int padAmount = bits - base2Length;
+        if (padAmount < 0) padAmount = 0;
         base2Number = negativeNumber ? ONE.repeat(padAmount) + base2Number : ZERO.repeat(padAmount) + base2Number;
         return base2Number;
     }
@@ -3374,6 +3378,7 @@ public class Calculator extends JFrame
         if (valueToConvert.isEmpty()) return EMPTY;
         String base2Number = Integer.toUnsignedString(Integer.parseInt(valueToConvert), 2);
         base2Number = adjustBinaryNumber(base2Number);
+        base2Number = base2Number.replace(SPACE, EMPTY);
         // fix for bug
         base2Number = base2Number.substring(base2Number.length() - determineBits(1));
         base2Number = adjustBinaryNumber(base2Number);
