@@ -2464,7 +2464,7 @@ public class Calculator extends JFrame
                     + buttonChoice + RIGHT_PARENTHESIS.repeat(removeRightPar);
             expressionWithNewNumber = expressionWithNewNumber
                     .replaceAll("\\s*" + Pattern.quote(ADDITION) + "\\s*", SPACE + ADDITION + SPACE)
-                    .replaceAll("\\s*" + Pattern.quote(SUBTRACTION) + "\\s*", SPACE + SUBTRACTION + SPACE)
+                    .replaceAll("(?<=[\\d)])\\s*" + Pattern.quote(SUBTRACTION) + "\\s*", SPACE + SUBTRACTION + SPACE)
                     .replaceAll("\\s*" + Pattern.quote(MULTIPLICATION) + "\\s*", SPACE + MULTIPLICATION + SPACE)
                     .replaceAll("\\s*" + Pattern.quote(DIVISION) + "\\s*", SPACE + DIVISION + SPACE);
             values[0] = expressionWithNewNumber;
