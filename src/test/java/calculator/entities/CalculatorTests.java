@@ -250,7 +250,7 @@ class CalculatorTests extends TestParent
 
     private static Stream<Arguments> clearButtonActionsCases() throws CalculatorError, UnsupportedLookAndFeelException, ParseException, IOException
     {
-        Calculator testCalc = new Calculator();
+        Calculator testCalc = new Calculator(VIEW_PROGRAMMER);
         return Stream.of(
                 Arguments.of(testCalc.getNumberButtons()),
                 Arguments.of(testCalc.getCommonButtons()),
