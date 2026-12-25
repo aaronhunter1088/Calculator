@@ -372,7 +372,7 @@ public class BasicPanel extends JPanel
         BigDecimal currentNumber = new BigDecimal(currentNum);
         BigDecimal oneHundred = new BigDecimal(ONE + ZERO + ZERO);
         result = currentNumber.divide(oneHundred, MathContext.DECIMAL128).toPlainString();
-        if (result.endsWith(ZERO)) {
+        if (result.endsWith(DECIMAL + ZERO)) {
             result = new BigDecimal(result).stripTrailingZeros().toPlainString();
         }
         return result;
