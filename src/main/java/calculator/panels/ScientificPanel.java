@@ -383,10 +383,13 @@ public class ScientificPanel extends JPanel
             calculator.setSuperScriptActive(!calculator.isSuperScriptActive());
             if (calculator.isSuperScriptActive() && !calculator.getValueAt().contains("^")) {
                 String base = calculator.getAppropriateValue();
+                // TODO: May not always be the 0th position, could be the 1st.
+                // 1 + 2^3
                 if (calculator.getValuesPosition() == 0) {
                     calculator.setActiveOperator(X_TO_THE_POWER_OF_Y);
                 }
                 calculator.setValueAt(base + "^");
+                calculator.writeHistory(buttonChoice, false);
             }
         }
     }

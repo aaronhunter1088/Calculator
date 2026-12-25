@@ -2780,8 +2780,14 @@ public class Calculator extends JFrame
         {
             confirm(this, LOGGER, cannotPerformOperation(EQUALS));
         }
-        else if ((values[0].isEmpty() && values[1].isEmpty()) &&
-                 !textPaneContainsLeftOrRightParentheses())
+        // first and second number is empty and no parentheses are present
+        // operator is set, operator is unary (needs one number) and first number is not present
+        // operator is set, operator is binary (needs two numbers) and only first number is present
+        else if ((values[0].isEmpty() && values[1].isEmpty() && !textPaneContainsLeftOrRightParentheses())
+                ||
+                (!getActiveOperator().isEmpty() && getUnaryOperators().contains(getActiveOperator()) && values[0].isEmpty())
+                ||
+                (!getActiveOperator().isEmpty() && !getUnaryOperators().contains(getActiveOperator()) && !values[0].isEmpty() && values[1].isEmpty()))
         {
             logEmptyValue(buttonChoice, this, LOGGER);
             appendTextToPane(ENTER_A_NUMBER);

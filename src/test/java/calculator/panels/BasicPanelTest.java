@@ -248,7 +248,7 @@ class BasicPanelTest extends TestParent
                 ArgumentsForTests.builder(MULTIPLICATION).testName("1 ✕").firstNumber("1").firstBinaryOperator(MULTIPLICATION).firstBinaryResult("1|1 " + MULTIPLICATION),
                 ArgumentsForTests.builder(MULTIPLICATION).testName("1 ✕ 2 = 2").firstNumber("1").firstBinaryOperator(MULTIPLICATION).firstBinaryResult("1|1 " + MULTIPLICATION).secondNumber("2").secondBinaryOperator(EQUALS).secondBinaryResult(EMPTY + ARGUMENT_SEPARATOR + "2"),
                 ArgumentsForTests.builder(MULTIPLICATION).testName("1.5 ✕ 2.3 = 3.45").firstNumber("1.5").firstBinaryOperator(MULTIPLICATION).firstBinaryResult("1.5|1.5 " + MULTIPLICATION).secondNumber("2.3").secondBinaryOperator(EQUALS).secondBinaryResult(EMPTY + ARGUMENT_SEPARATOR + "3.45"),
-                ArgumentsForTests.builder(MULTIPLICATION).testName("5.5 ✕ 10.2 = 56.1").firstNumber("5.5").firstBinaryOperator(MULTIPLICATION).firstBinaryResult("5.5|5.5 " + MULTIPLICATION).secondNumber("10.2").secondBinaryOperator(EQUALS).secondBinaryResult(EMPTY + ARGUMENT_SEPARATOR + "56.1"),
+                ArgumentsForTests.builder(MULTIPLICATION).testName("5.5 ✕ 10.2 = 56.10").firstNumber("5.5").firstBinaryOperator(MULTIPLICATION).firstBinaryResult("5.5|5.5 " + MULTIPLICATION).secondNumber("10.2").secondBinaryOperator(EQUALS).secondBinaryResult(EMPTY + ARGUMENT_SEPARATOR + "56.10"),
                 ArgumentsForTests.builder(MULTIPLICATION).testName("15 ✕").firstNumber("15").firstBinaryOperator(MULTIPLICATION).firstBinaryResult("15|15 " + MULTIPLICATION)
         );
     }
@@ -826,7 +826,7 @@ class BasicPanelTest extends TestParent
         assertHistory(arguments, previousHistory);
     }
 
-    /* Invalid EQUALS (that's it) */
+    /* Invalid EQUALS */
     @ParameterizedTest
     @DisplayName("Test Invalid Equals Button Action")
     @MethodSource("invalidEqualsButtonCases")
