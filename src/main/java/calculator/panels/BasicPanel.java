@@ -372,66 +372,7 @@ public class BasicPanel extends JPanel
         BigDecimal currentNumber = new BigDecimal(currentNum);
         BigDecimal oneHundred = new BigDecimal(ONE + ZERO + ZERO);
         result = currentNumber.divide(oneHundred, MathContext.DECIMAL128).toPlainString();
-        if (isFractionalNumber(result)) {
-            result = new BigDecimal(result).stripTrailingZeros().toPlainString();
-        }
-        return result;
-    }
-
-    /**
-     * The actions to perform when the Squared button is clicked
-     *
-     * @param actionEvent the click action
-     */
-    public void performSquaredButtonAction(ActionEvent actionEvent)
-    {
-        String buttonChoice = actionEvent.getActionCommand();
-        logActionButton(buttonChoice, LOGGER);
-        if (calculator.textPaneContainsBadText()) {
-            confirm(calculator, LOGGER, cannotPerformOperation(SQUARED));
-        } else if (calculator.getTextPaneValue().isEmpty()) {
-            logEmptyValue(SQUARED, calculator, LOGGER);
-            calculator.appendTextToPane(ENTER_A_NUMBER);
-            confirm(calculator, LOGGER, cannotPerformOperation(SQUARED));
-        } else {
-            String value = calculator.getAppropriateValue();
-            boolean endsWithBinaryOperator = calculator.getBasicPanelBinaryOperators().contains(calculator.getActiveOperator()) && calculator.getTextPaneValue().endsWith(calculator.getActiveOperator());
-            if (!value.isEmpty() && !endsWithBinaryOperator) {
-                if (calculator.getValueAt().isEmpty()) logUseTextPaneValueWarning(calculator, LOGGER, buttonChoice);
-                String currentOperator = calculator.getActiveOperator();
-                calculator.setActiveOperator(buttonChoice);
-                calculator.performOperation();
-                calculator.appendTextToPane(addThousandsDelimiter(calculator.getValueAt(3), calculator.getThousandsDelimiter()), true);
-                calculator.setNegativeNumber(CalculatorUtility.isNegativeNumber(calculator.getValueAt(3)));
-                calculator.getButtonDecimal().setEnabled(!isFractionalNumber(calculator.getValueAt(3)));
-                calculator.writeHistory(buttonChoice, false);
-                if (calculator.getBasicPanelUnaryOperators().contains(buttonChoice) && currentOperator.isEmpty()) {
-                    calculator.setActiveOperator(EMPTY);
-                } else {
-                    calculator.setActiveOperator(currentOperator);
-                }
-                confirm(calculator, LOGGER, pressedButton(buttonChoice));
-            }
-            // Needs to be here!
-            else if (calculator.isOperatorActive() && calculator.endsWithOperator(calculator.getTextPaneValue())) {
-                calculator.getValues()[3] = EMPTY;  // Clear result when operation is invalid
-                confirm(calculator, LOGGER, cannotPerformOperation(SQUARED));
-            }
-        }
-    }
-
-    /**
-     * The inner logic for performing the Squared operation
-     *
-     * @return the result of the Squared operation
-     */
-    public String performSquared()
-    {
-        String currentNum = calculator.getAppropriateValue();
-        BigDecimal currentNumber = new BigDecimal(currentNum);
-        double number = currentNumber.doubleValue();
-        String result = BigDecimal.valueOf(Math.pow(number, 2)).toPlainString();
-        if (isFractionalNumber(result)) {
+        if (result.endsWith(ZERO)) {
             result = new BigDecimal(result).stripTrailingZeros().toPlainString();
         }
         return result;

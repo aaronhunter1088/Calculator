@@ -20,8 +20,7 @@ import static calculator.entities.CalculatorConverterType.ANGLE;
 import static calculator.entities.CalculatorView.VIEW_SCIENTIFIC;
 import static calculator.entities.CalculatorBase.BASE_DECIMAL;
 import static calculator.entities.Texts.*;
-import static calculator.utilities.LoggingUtility.confirm;
-import static calculator.utilities.LoggingUtility.logActionButton;
+import static calculator.utilities.LoggingUtility.*;
 
 /**
  * ScientificPanel
@@ -363,10 +362,29 @@ public class ScientificPanel extends JPanel
         confirm(calculator, LOGGER, "Show as exponential set to " + showAsExponential);
     }
 
+    /**
+     * Performs the squared operation on the current
+     * number in the calculator's text pane.
+     * @param actionEvent the action event triggered by the squared button
+     */
     public void performSquaredButtonAction(ActionEvent actionEvent)
     {
         String buttonChoice = actionEvent.getActionCommand();
         logActionButton(buttonChoice, LOGGER);
+        calculator.setActiveOperator(buttonChoice);
+        if (calculator.textPaneContainsBadText()) {
+            confirm(calculator, LOGGER, cannotPerformOperation(buttonChoice));
+        } else if (calculator.getTextPaneValue().isEmpty()) {
+            logEmptyValue(buttonChoice, calculator, LOGGER);
+            calculator.appendTextToPane(ENTER_A_NUMBER);
+            confirm(calculator, LOGGER, cannotPerformOperation(buttonChoice));
+        } else {
+            String squared = calculator.performOperation();
+            calculator.appendTextToPane(squared);
+            calculator.setActiveOperator(EMPTY);
+            calculator.writeHistory(buttonChoice, false);
+            confirm(calculator, LOGGER, "Squared button clicked, result: " + squared);
+        }
     }
 
     public void performVariableSquaredButtonAction(ActionEvent actionEvent)

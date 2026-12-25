@@ -181,7 +181,7 @@ class ProgrammerPanelTest extends TestParent
         calculator.setCalculatorBase(arguments.getCurrentBase());
         calculator.setPreviousBase(arguments.getPreviousBase());
         calculator.setCalculatorByte(arguments.getCalculatorByte());
-        // copilot edit
+
         if (!arguments.getFirstNumber().isEmpty()) {
             String firstNumber = arguments.getFirstNumber().replace(BLANK, EMPTY);
             if (calculator.getCalculatorBase() != BASE_DECIMAL) {

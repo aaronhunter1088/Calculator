@@ -5,6 +5,7 @@ import calculator.contracts.OSDetector;
 import calculator.CalculatorMain;
 import calculator.exceptions.CalculatorError;
 import calculator.panels.*;
+import calculator.utilities.CalculatorUtility;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -897,7 +898,7 @@ public class Calculator extends JFrame
 
         buttonSquared.setName(SQUARED);
         if (calculatorView == VIEW_BASIC) {
-            buttonSquared.addActionListener(basicPanel::performSquaredButtonAction);
+            buttonSquared.addActionListener(this::performSquaredButtonAction);
         }
         LOGGER.debug("Squared button configured");
 
@@ -1736,7 +1737,7 @@ public class Calculator extends JFrame
         BigDecimal currentNumber = new BigDecimal(getAppropriateValue());
         BigDecimal memoryNumber = new BigDecimal(memoryValues[memoryPosition - 1]);
         String result = memoryNumber.add(currentNumber).toPlainString();
-        if (isFractionalNumber(result)) {
+        if (result.endsWith(ZERO)) {
             result = new BigDecimal(result).stripTrailingZeros().toPlainString();
         }
         return result;
@@ -1782,7 +1783,7 @@ public class Calculator extends JFrame
         BigDecimal currentNumber = new BigDecimal(getAppropriateValue());
         BigDecimal memoryNumber = new BigDecimal(memoryValues[memoryPosition - 1]);
         String result = memoryNumber.subtract(currentNumber).toPlainString();
-        if (isFractionalNumber(result)) {
+        if (result.endsWith(ZERO)) {
             result = new BigDecimal(result).stripTrailingZeros().toPlainString();
         }
         return result;
@@ -1884,7 +1885,7 @@ public class Calculator extends JFrame
         double value = new BigDecimal(getAppropriateValue()).doubleValue();
         //return String.valueOf(Math.sqrt(value));
         String result = String.valueOf(Math.sqrt(value));
-        if (isFractionalNumber(result)) {
+        if (result.endsWith(ZERO)) {
             result = new BigDecimal(result).stripTrailingZeros().toPlainString();
         }
         return result;
@@ -2165,7 +2166,7 @@ public class Calculator extends JFrame
         BigDecimal firstNumber = new BigDecimal(values[0]);
         BigDecimal secondNumber = new BigDecimal(values[1]);
         String result = firstNumber.add(secondNumber).toPlainString();
-        if (isFractionalNumber(result)) {
+        if (result.endsWith(ZERO)) {
             result = new BigDecimal(result).stripTrailingZeros().toPlainString();
         }
         return result;
@@ -2261,7 +2262,7 @@ public class Calculator extends JFrame
         BigDecimal firstNumber = new BigDecimal(values[0]);
         BigDecimal secondNumber = new BigDecimal(values[1]);
         String result = firstNumber.subtract(secondNumber).toPlainString();
-        if (isFractionalNumber(result)) {
+        if (result.endsWith(ZERO)) {
             result = new BigDecimal(result).stripTrailingZeros().toPlainString();
         }
         return result;
@@ -2351,7 +2352,7 @@ public class Calculator extends JFrame
         BigDecimal firstNumber = new BigDecimal(values[0]);
         BigDecimal secondNumber = new BigDecimal(values[1]);
         String result = firstNumber.multiply(secondNumber).toPlainString();
-        if (isFractionalNumber(result)) {
+        if (result.endsWith(ZERO)) {
             result = new BigDecimal(result).stripTrailingZeros().toPlainString();
         }
         return result;
@@ -2448,7 +2449,7 @@ public class Calculator extends JFrame
             BigDecimal firstNumber = new BigDecimal(values[0]);
             BigDecimal secondNumber = new BigDecimal(values[1]);
             result = firstNumber.divide(secondNumber, MathContext.DECIMAL128).toPlainString();
-            if (isFractionalNumber(result)) {
+            if (result.endsWith(ZERO)) {
                 result = new BigDecimal(result).stripTrailingZeros().toPlainString();
             }
         }
@@ -2673,6 +2674,64 @@ public class Calculator extends JFrame
     }
 
     /**
+     * The actions to perform when the Squared button is clicked
+     *
+     * @param actionEvent the click action
+     */
+    public void performSquaredButtonAction(ActionEvent actionEvent)
+    {
+        String buttonChoice = actionEvent.getActionCommand();
+        logActionButton(buttonChoice, LOGGER);
+        if (textPaneContainsBadText()) {
+            confirm(this, LOGGER, cannotPerformOperation(SQUARED));
+        } else if (getTextPaneValue().isEmpty()) {
+            logEmptyValue(SQUARED, this, LOGGER);
+            appendTextToPane(ENTER_A_NUMBER);
+            confirm(this, LOGGER, cannotPerformOperation(SQUARED));
+        } else {
+            String value = getAppropriateValue();
+            boolean endsWithBinaryOperator = getBasicPanelBinaryOperators().contains(getActiveOperator()) && getTextPaneValue().endsWith(getActiveOperator());
+            if (!value.isEmpty() && !endsWithBinaryOperator) {
+                if (getValueAt().isEmpty()) logUseTextPaneValueWarning(this, LOGGER, buttonChoice);
+                String currentOperator = getActiveOperator();
+                setActiveOperator(buttonChoice);
+                performOperation();
+                appendTextToPane(addThousandsDelimiter(getValueAt(3), getThousandsDelimiter()), true);
+                setNegativeNumber(CalculatorUtility.isNegativeNumber(getValueAt(3)));
+                getButtonDecimal().setEnabled(!isFractionalNumber(getValueAt(3)));
+                writeHistory(buttonChoice, false);
+                if (getBasicPanelUnaryOperators().contains(buttonChoice) && currentOperator.isEmpty()) {
+                    setActiveOperator(EMPTY);
+                } else {
+                    setActiveOperator(currentOperator);
+                }
+                confirm(this, LOGGER, pressedButton(buttonChoice));
+            }
+            // Needs to be here!
+            else if (isOperatorActive() && endsWithOperator(getTextPaneValue())) {
+                getValues()[3] = EMPTY;  // Clear result when operation is invalid
+                confirm(this, LOGGER, cannotPerformOperation(SQUARED));
+            }
+        }
+    }
+
+    /**
+     * The inner logic for performing the Squared operation
+     * @return the result of the Squared operation
+     */
+    public String performSquared()
+    {
+        String currentNum = getAppropriateValue();
+        BigDecimal currentNumber = new BigDecimal(currentNum);
+        double number = currentNumber.doubleValue();
+        String result = BigDecimal.valueOf(Math.pow(number, 2)).toPlainString();
+        if (result.endsWith(ZERO)) {
+            result = new BigDecimal(result).stripTrailingZeros().toPlainString();
+        }
+        return result;
+    }
+
+    /**
      * The actions to perform when the Equals button is clicked
      *
      * @param actionEvent the click action
@@ -2781,7 +2840,7 @@ public class Calculator extends JFrame
                 result = basicPanel.performPercent();
             }
             case SQUARED -> {
-                result = basicPanel.performSquared();
+                result = performSquared();
             }
             case SQUARE_ROOT -> {
                 result = performSquareRoot();
@@ -2843,13 +2902,13 @@ public class Calculator extends JFrame
         if (!valueAtPosition.isEmpty()) {
            return valueAtPosition;
         }
-        if (valuesPosition == 1) valueAtPosition = textPaneValue;
-        if (valueAtPosition.isEmpty() && isNoOperatorActive())
+        //if (valuesPosition == 1) valueAtPosition = textPaneValue;
+        if (valueAtPosition.equals(EMPTY) && isNoOperatorActive())
             valueAtPosition = textPaneValue;
-        else if (!valueAtPosition.isEmpty() && isOperatorActive())
+        else if (!valueAtPosition.equals(EMPTY) && isOperatorActive())
             valueAtPosition = removeThousandsDelimiter(getValueWithoutAnyOperator(getTextPaneValue()), getThousandsDelimiter());
             // rare cases when v[0] & v[1] are empty but textPane has a value and operator is active
-        else if (valueAtPosition.isEmpty() && isOperatorActive())
+        else if (valueAtPosition.equals(EMPTY) && isOperatorActive())
             valueAtPosition = textPaneValue;
         return valueAtPosition;
     }
