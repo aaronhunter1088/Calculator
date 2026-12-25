@@ -2774,7 +2774,7 @@ public class Calculator extends JFrame
     {
         String buttonChoice = actionEvent.getActionCommand();
         logActionButton(buttonChoice, LOGGER);
-        setSuperScriptActive(false);
+        //setSuperScriptActive(false);
         if (valuesPosition == 1 && !resolvePowerOperand()) return;
         if (textPaneContainsBadText())
         {
@@ -3129,8 +3129,11 @@ public class Calculator extends JFrame
         String paneValue;
         if (message == null) {
             LOGGER.debug("no message");
-            if (BASE_DECIMAL == getCalculatorBase())
+            if (BASE_DECIMAL == getCalculatorBase() && !isSuperScriptActive())
                 paneValue = addThousandsDelimiter(getTextPaneValue(), getThousandsDelimiter());
+            else if (superScriptActive) {
+                paneValue = addThousandsDelimiter(getValueAt(), getThousandsDelimiter());
+            }
             else
                 paneValue = getTextPaneValue();
         } else {
@@ -3379,7 +3382,12 @@ public class Calculator extends JFrame
                     INFINITY.equals(val);
         }
         if (result) LOGGER.debug("textPane contains bad text: {}", val);
-        else LOGGER.debug("textPane is clean. text is '{}'", val);
+        else {
+            if (getValueAt().contains("^")) {
+                val = getValueAt();
+            }
+            LOGGER.debug("textPane is clean. text is '{}'", val);
+        }
         return result;
     }
 
