@@ -17,10 +17,9 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.prefs.Preferences;
 import java.util.stream.Stream;
 
-import static calculator.entities.CalculatorBase.BASE_BINARY;
-import static calculator.entities.CalculatorView.VIEW_PROGRAMMER;
 import static calculator.entities.CalculatorView.VIEW_SCIENTIFIC;
 import static calculator.entities.Texts.*;
+import static calculator.utilities.CalculatorUtility.addThousandsDelimiter;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
@@ -96,7 +95,7 @@ public class ScientificPanelTest extends TestParent
         calculator.performNumberButtonAction(actionEvent);
         calculator.performSquaredButtonAction(actionEvent);
 
-        assertEquals(expected, calculator.getTextPaneValue(), "Text Pane result not as expected");
+        assertEquals(addThousandsDelimiter(expected, calculator.getThousandsDelimiter()), calculator.getTextPaneValue(), "Text Pane result not as expected");
         assertEquals(expected, calculator.getValueAt(0), "values[0] result should be " + expected);
         assertEquals(EMPTY, calculator.getValueAt(1), "values[1] result` should be " + EMPTY);
         assertEquals(EMPTY, calculator.getValueAt(2), "values[2] result should be " + EMPTY);
@@ -105,9 +104,10 @@ public class ScientificPanelTest extends TestParent
     private static Stream<Arguments> getValidExponentCases()
     {
         return Stream.of(
+                Arguments.of(ZERO, ZERO),
                 Arguments.of(FOUR, "16"),
                 Arguments.of("4.1", "16.81"),
-                Arguments.of(ZERO, ZERO)
+                Arguments.of("125", "15625")
         );
     }
 

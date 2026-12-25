@@ -238,7 +238,7 @@ public class ScientificPanel extends JPanel
         LOGGER.debug("Exponential button configured");
 
         buttonSquared.setName(SQUARED);
-        buttonSquared.addActionListener(this::performSquaredButtonAction);
+        buttonSquared.addActionListener(calculator::performSquaredButtonAction);
         LOGGER.debug("Squared button configured");
 
         buttonVariableSquared.setName(X_TO_THE_POWER_OF_Y);
@@ -360,31 +360,6 @@ public class ScientificPanel extends JPanel
         showAsExponential = !showAsExponential;
         // TODO: Update textPane value to show as exponential or not
         confirm(calculator, LOGGER, "Show as exponential set to " + showAsExponential);
-    }
-
-    /**
-     * Performs the squared operation on the current
-     * number in the calculator's text pane.
-     * @param actionEvent the action event triggered by the squared button
-     */
-    public void performSquaredButtonAction(ActionEvent actionEvent)
-    {
-        String buttonChoice = actionEvent.getActionCommand();
-        logActionButton(buttonChoice, LOGGER);
-        calculator.setActiveOperator(buttonChoice);
-        if (calculator.textPaneContainsBadText()) {
-            confirm(calculator, LOGGER, cannotPerformOperation(buttonChoice));
-        } else if (calculator.getTextPaneValue().isEmpty()) {
-            logEmptyValue(buttonChoice, calculator, LOGGER);
-            calculator.appendTextToPane(ENTER_A_NUMBER);
-            confirm(calculator, LOGGER, cannotPerformOperation(buttonChoice));
-        } else {
-            String squared = calculator.performOperation();
-            calculator.appendTextToPane(squared);
-            calculator.setActiveOperator(EMPTY);
-            calculator.writeHistory(buttonChoice, false);
-            confirm(calculator, LOGGER, "Squared button clicked, result: " + squared);
-        }
     }
 
     public void performVariableSquaredButtonAction(ActionEvent actionEvent)
