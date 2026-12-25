@@ -7,9 +7,14 @@ import org.apache.logging.log4j.Logger;
 
 import javax.swing.*;
 import javax.swing.border.LineBorder;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.SimpleAttributeSet;
+import javax.swing.text.StyleConstants;
+import javax.swing.text.StyledDocument;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.io.Serial;
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -20,6 +25,7 @@ import static calculator.entities.CalculatorConverterType.ANGLE;
 import static calculator.entities.CalculatorView.VIEW_SCIENTIFIC;
 import static calculator.entities.CalculatorBase.BASE_DECIMAL;
 import static calculator.entities.Texts.*;
+import static calculator.utilities.CalculatorUtility.addThousandsDelimiter;
 import static calculator.utilities.LoggingUtility.*;
 
 /**
@@ -57,7 +63,7 @@ public class ScientificPanel extends JPanel
     private GridBagConstraints constraints;
     private JPanel scientificPanel,
                    scientificSettingsPanel;
-    private boolean isInitialized;
+    private boolean isInitialized = false;
     private boolean showAsExponential = false;
     private CalculatorBase calculatorBase = BASE_DECIMAL;
     private CalculatorBase previousBase = null;
@@ -366,6 +372,84 @@ public class ScientificPanel extends JPanel
     {
         String buttonChoice = actionEvent.getActionCommand();
         logActionButton(buttonChoice, LOGGER);
+        String textPaneValue = calculator.getTextPaneValue();
+        if (calculator.textPaneContainsBadText()) {
+            confirm(calculator, LOGGER, cannotPerformOperation(buttonChoice));
+        }
+        else if (textPaneValue.isEmpty()) {
+            calculator.appendTextToPane(ENTER_A_NUMBER);
+            confirm(calculator, LOGGER, cannotPerformOperation(ADDITION));
+        } else {
+            calculator.setSuperScriptActive(!calculator.isSuperScriptActive());
+            if (calculator.isSuperScriptActive() && !calculator.getValueAt().contains("^")) {
+                String base = calculator.getAppropriateValue();
+                if (calculator.getValuesPosition() == 0) {
+                    calculator.setActiveOperator(X_TO_THE_POWER_OF_Y);
+                }
+                calculator.setValueAt(base + "^");
+            }
+        }
+    }
+
+    public String performXToThePowerOfY()
+    {
+        String textPaneValue = calculator.getTextPaneValue();
+        if (calculator.textPaneContainsBadText()) {
+            confirm(calculator, LOGGER, cannotPerformOperation(X_TO_THE_POWER_OF_Y));
+            return EMPTY;
+        }
+        else if (textPaneValue.isEmpty()) {
+            calculator.appendTextToPane(ENTER_A_NUMBER);
+            confirm(calculator, LOGGER, cannotPerformOperation(X_TO_THE_POWER_OF_Y));
+            return EMPTY;
+        } else {
+            String[] values = calculator.getValueAt().split("\\^");
+            if (values.length == 2) {
+                try {
+                    double base = Double.parseDouble(values[0]);
+                    double exponent = Double.parseDouble(values[1]);
+                    String result = String.valueOf(Math.pow(base, exponent));
+                    calculator.setSuperScriptActive(false);
+                    if (result.endsWith(DECIMAL + ZERO)) {
+                        result = new BigDecimal(result).stripTrailingZeros().toPlainString();
+                    }
+                    return result;
+                } catch (NumberFormatException e) {
+                    confirm(calculator, LOGGER, "Invalid number format for X^Y operation");
+                    return EMPTY;
+                }
+            } else {
+                confirm(calculator, LOGGER, "Incomplete X^Y operation");
+                return EMPTY;
+            }
+        }
+    }
+
+    public void appendSuperScriptNumber(String number)
+    {
+        calculator.setValueAt(calculator.getValueAt() + number);
+        displayPower();
+    }
+
+    public void displayPower()
+    {
+        String value = calculator.getValueAt();
+        int separator = value.indexOf('^');
+        String base = value.substring(0, separator);
+        String exponent = value.substring(separator + 1);
+        calculator.appendTextToPane(addThousandsDelimiter(base, calculator.getThousandsDelimiter()));
+        StyledDocument document = calculator.getTextPane().getStyledDocument();
+        SimpleAttributeSet attributes = new SimpleAttributeSet();
+        StyleConstants.setSuperscript(attributes, true);
+        try {
+            document.insertString(document.getLength(), exponent, attributes);
+            // Keep the base on its original baseline when superscript increases line height.
+            SimpleAttributeSet spacer = new SimpleAttributeSet();
+            StyleConstants.setFontSize(spacer, mainFont.getSize() * 2 / 3);
+            document.setCharacterAttributes(0, 1, spacer, false);
+        } catch (BadLocationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     public void performSinButtonAction(ActionEvent actionEvent)

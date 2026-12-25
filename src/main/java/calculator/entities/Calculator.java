@@ -153,10 +153,10 @@ public class Calculator extends JFrame
     // Images used
     private ImageIcon calculatorIcon, macIcon, windowsIcon, blankIcon;
     // Flags
-    private boolean
-            obtainingFirstNumber = true,
-            negativeNumber, // used to determine is current value is negative or not
-            pemdasIsActive; // rightParenthesisClickCount != rightParenthesisInValue
+    private boolean obtainingFirstNumber = true;
+    private boolean negativeNumber; // used to determine is current value is negative or not
+    private boolean pemdasIsActive; // rightParenthesisClickCount != rightParenthesisInValue
+    private boolean superScriptActive = false;
     private String helpString = EMPTY,
                    calculatorStyle = EMPTY,
                    delimiter = COMMA;
@@ -1364,6 +1364,7 @@ public class Calculator extends JFrame
      */
     private void switchPanels(JPanel newPanel, ActionEvent actionEvent)
     {
+        setSuperScriptActive(false);
         LOGGER.debug("Switching to panel: {}", newPanel.getName());
         setTitle(newPanel.getName());
         updatePanel(newPanel, actionEvent);
@@ -1737,7 +1738,7 @@ public class Calculator extends JFrame
         BigDecimal currentNumber = new BigDecimal(getAppropriateValue());
         BigDecimal memoryNumber = new BigDecimal(memoryValues[memoryPosition - 1]);
         String result = memoryNumber.add(currentNumber).toPlainString();
-        if (result.endsWith(ZERO)) {
+        if (result.endsWith(DECIMAL + ZERO)) {
             result = new BigDecimal(result).stripTrailingZeros().toPlainString();
         }
         return result;
@@ -1783,7 +1784,7 @@ public class Calculator extends JFrame
         BigDecimal currentNumber = new BigDecimal(getAppropriateValue());
         BigDecimal memoryNumber = new BigDecimal(memoryValues[memoryPosition - 1]);
         String result = memoryNumber.subtract(currentNumber).toPlainString();
-        if (result.endsWith(ZERO)) {
+        if (result.endsWith(DECIMAL + ZERO)) {
             result = new BigDecimal(result).stripTrailingZeros().toPlainString();
         }
         return result;
@@ -1885,7 +1886,7 @@ public class Calculator extends JFrame
         double value = new BigDecimal(getAppropriateValue()).doubleValue();
         //return String.valueOf(Math.sqrt(value));
         String result = String.valueOf(Math.sqrt(value));
-        if (result.endsWith(ZERO)) {
+        if (result.endsWith(DECIMAL + ZERO)) {
             result = new BigDecimal(result).stripTrailingZeros().toPlainString();
         }
         return result;
@@ -1898,6 +1899,7 @@ public class Calculator extends JFrame
      */
     public void performClearEntryButtonAction(ActionEvent actionEvent)
     {
+        setSuperScriptActive(false);
         String buttonChoice = actionEvent.getActionCommand();
         logActionButton(buttonChoice, LOGGER);
         if (getTextPaneValue().isEmpty()) {
@@ -1929,6 +1931,7 @@ public class Calculator extends JFrame
      */
     public void performClearButtonAction(ActionEvent actionEvent)
     {
+        setSuperScriptActive(false);
         String buttonChoice = actionEvent.getActionCommand();
         logActionButton(buttonChoice, LOGGER);
         for (int i = 0; i < 4; i++) {
@@ -2081,6 +2084,18 @@ public class Calculator extends JFrame
         confirm(this, LOGGER, pressedButton(buttonChoice));
     }
 
+    private boolean resolvePowerOperand()
+    {
+        if (calculatorView != VIEW_SCIENTIFIC || !getValueAt().contains("^")) return true;
+        setSuperScriptActive(false);
+        String result = scientificPanel.performXToThePowerOfY();
+        if (result.isEmpty()) return false;
+        setValueAt(result);
+        if (X_TO_THE_POWER_OF_Y.equals(getActiveOperator())) setActiveOperator(EMPTY);
+        appendTextToPane(addThousandsDelimiter(result, getThousandsDelimiter()));
+        return true;
+    }
+
     /**
      * The actions to perform when the Addition button is clicked
      *
@@ -2090,6 +2105,7 @@ public class Calculator extends JFrame
     {
         String buttonChoice = actionEvent.getActionCommand();
         logActionButton(buttonChoice, LOGGER);
+        if (!resolvePowerOperand()) return;
         String textPaneValue = removeThousandsDelimiter(getTextPaneValue(), getThousandsDelimiter());
         if (textPaneContainsBadText()) {
             confirm(this, LOGGER, cannotPerformOperation(ADDITION));
@@ -2166,7 +2182,7 @@ public class Calculator extends JFrame
         BigDecimal firstNumber = new BigDecimal(values[0]);
         BigDecimal secondNumber = new BigDecimal(values[1]);
         String result = firstNumber.add(secondNumber).toPlainString();
-        if (result.endsWith(ZERO)) {
+        if (result.endsWith(DECIMAL + ZERO)) {
             result = new BigDecimal(result).stripTrailingZeros().toPlainString();
         }
         return result;
@@ -2181,6 +2197,7 @@ public class Calculator extends JFrame
     {
         String buttonChoice = actionEvent.getActionCommand();
         logActionButton(buttonChoice, LOGGER);
+        if (!resolvePowerOperand()) return;
         String textPaneValue = removeThousandsDelimiter(getTextPaneValue(), getThousandsDelimiter());
         if (textPaneContainsBadText()) {
             confirm(this, LOGGER, cannotPerformOperation(SUBTRACTION));
@@ -2262,7 +2279,7 @@ public class Calculator extends JFrame
         BigDecimal firstNumber = new BigDecimal(values[0]);
         BigDecimal secondNumber = new BigDecimal(values[1]);
         String result = firstNumber.subtract(secondNumber).toPlainString();
-        if (result.endsWith(ZERO)) {
+        if (result.endsWith(DECIMAL + ZERO)) {
             result = new BigDecimal(result).stripTrailingZeros().toPlainString();
         }
         return result;
@@ -2277,6 +2294,7 @@ public class Calculator extends JFrame
     {
         String buttonChoice = actionEvent.getActionCommand();
         logActionButton(buttonChoice, LOGGER);
+        if (!resolvePowerOperand()) return;
         String textPaneValue = removeThousandsDelimiter(getTextPaneValue(), getThousandsDelimiter());
         if (textPaneContainsBadText()) {
             confirm(this, LOGGER, cannotPerformOperation(MULTIPLICATION));
@@ -2352,7 +2370,7 @@ public class Calculator extends JFrame
         BigDecimal firstNumber = new BigDecimal(values[0]);
         BigDecimal secondNumber = new BigDecimal(values[1]);
         String result = firstNumber.multiply(secondNumber).toPlainString();
-        if (result.endsWith(ZERO)) {
+        if (result.endsWith(DECIMAL + ZERO)) {
             result = new BigDecimal(result).stripTrailingZeros().toPlainString();
         }
         return result;
@@ -2367,6 +2385,7 @@ public class Calculator extends JFrame
     {
         String buttonChoice = actionEvent.getActionCommand();
         logActionButton(buttonChoice, LOGGER);
+        if (!resolvePowerOperand()) return;
         String textPaneValue = removeThousandsDelimiter(getTextPaneValue(), getThousandsDelimiter());
         if (textPaneContainsBadText()) {
             confirm(this, LOGGER, cannotPerformOperation(DIVISION));
@@ -2449,7 +2468,7 @@ public class Calculator extends JFrame
             BigDecimal firstNumber = new BigDecimal(values[0]);
             BigDecimal secondNumber = new BigDecimal(values[1]);
             result = firstNumber.divide(secondNumber, MathContext.DECIMAL128).toPlainString();
-            if (result.endsWith(ZERO)) {
+            if (result.endsWith(DECIMAL + ZERO)) {
                 result = new BigDecimal(result).stripTrailingZeros().toPlainString();
             }
         }
@@ -2465,6 +2484,14 @@ public class Calculator extends JFrame
     {
         String buttonChoice = actionEvent.getActionCommand();
         logActionButton(buttonChoice, LOGGER);
+        if (calculatorView == VIEW_SCIENTIFIC && superScriptActive && getValueAt().contains("^")) {
+            scientificPanel.appendSuperScriptNumber(buttonChoice);
+            writeHistory(buttonChoice, false);
+            updateMemoryButtonsState();
+            confirm(this, LOGGER, pressedButton(buttonChoice));
+            return;
+        }
+
         String textPaneValue = removeThousandsDelimiter(getTextPaneValue(), getThousandsDelimiter());
 
         if (!obtainingFirstNumber && !pemdasIsActive) // second number
@@ -2588,6 +2615,11 @@ public class Calculator extends JFrame
             logEmptyValue(buttonChoice, this, LOGGER);
             appendTextToPane(ENTER_A_NUMBER);
             confirm(this, LOGGER, cannotPerformOperation(NEGATE));
+        } else if (superScriptActive && getValueAt().contains("^")) {
+            setValueAt(performNegate());
+            scientificPanel.displayPower();
+            writeHistory(buttonChoice, false);
+            confirm(this, LOGGER, pressedButton(buttonChoice));
         } else {
             if (!getAppropriateValue().isEmpty())
             {
@@ -2623,13 +2655,15 @@ public class Calculator extends JFrame
         if (valueToNegate.isEmpty()) return valueToNegate;
         if (getCalculatorBase() != BASE_DECIMAL)
             valueToNegate = getValueAt();
-        if (isNegativeNumber(valueToNegate)) {
-            setNegativeNumber(false);
-            return convertToPositive(valueToNegate);
-        } else {
-            setNegativeNumber(true);
-            return convertToNegative(valueToNegate);
+        if (superScriptActive && valueToNegate.contains("^")) {
+            int start = valueToNegate.indexOf('^') + 1;
+            String exponent = valueToNegate.substring(start);
+            return valueToNegate.substring(0, start) + (exponent.startsWith(SUBTRACTION)
+                    ? exponent.substring(1) : SUBTRACTION + exponent);
         }
+        boolean negative = isNegativeNumber(valueToNegate);
+        setNegativeNumber(!negative);
+        return negative ? convertToPositive(valueToNegate) : convertToNegative(valueToNegate);
     }
 
     /**
@@ -2725,7 +2759,7 @@ public class Calculator extends JFrame
         BigDecimal currentNumber = new BigDecimal(currentNum);
         double number = currentNumber.doubleValue();
         String result = BigDecimal.valueOf(Math.pow(number, 2)).toPlainString();
-        if (result.endsWith(ZERO)) {
+        if (result.endsWith(DECIMAL + ZERO)) {
             result = new BigDecimal(result).stripTrailingZeros().toPlainString();
         }
         return result;
@@ -2740,12 +2774,20 @@ public class Calculator extends JFrame
     {
         String buttonChoice = actionEvent.getActionCommand();
         logActionButton(buttonChoice, LOGGER);
+        setSuperScriptActive(false);
+        if (valuesPosition == 1 && !resolvePowerOperand()) return;
         if (textPaneContainsBadText())
         {
             confirm(this, LOGGER, cannotPerformOperation(EQUALS));
         }
-        else if ((values[0].isEmpty() || values[1].isEmpty()) &&
+        else if ((values[0].isEmpty() && values[1].isEmpty()) &&
                  !textPaneContainsLeftOrRightParentheses())
+        {
+            logEmptyValue(buttonChoice, this, LOGGER);
+            appendTextToPane(ENTER_A_NUMBER);
+            confirm(this, LOGGER, cannotPerformOperation(buttonChoice));
+        }
+        else if ((values[0].isEmpty() && isNoOperatorActive()))
         {
             logEmptyValue(buttonChoice, this, LOGGER);
             appendTextToPane(ENTER_A_NUMBER);
@@ -2850,6 +2892,9 @@ public class Calculator extends JFrame
             }
             case XOR -> {
                 result = programmerPanel.performXor();
+            }
+            case X_TO_THE_POWER_OF_Y -> {
+                result = scientificPanel.performXToThePowerOfY();
             }
             default -> LOGGER.warn("Unknown operation: {}", getActiveOperator());
         }
@@ -2982,6 +3027,16 @@ public class Calculator extends JFrame
     }
 
     /**
+     * Returns a list of operators where only one values is needed
+     * in order to perform an operation.
+     * @return list of unary operators
+     */
+    public List<String> getUnaryOperators()
+    {
+        return List.of(PERCENT, SQUARE_ROOT, SQUARED, FRACTION, NEGATE, X_TO_THE_POWER_OF_Y);
+    }
+
+    /**
      * Returns a list of operators found
      * only on the scientific panel
      *
@@ -3023,6 +3078,7 @@ public class Calculator extends JFrame
      */
     public void resetValues(boolean softReset)
     {
+        setSuperScriptActive(false);
         if (softReset) {
             buttonDecimal.setEnabled(!isFractionalNumber(values[3]));
             setNegativeNumber(isNegativeNumber(values[3]));
@@ -3216,6 +3272,8 @@ public class Calculator extends JFrame
             clearButtonActions(programmerPanel.getAllProgrammerOperatorButtons());
             clearButtonActions(programmerPanel.getAllHexadecimalButtons());
             LOGGER.debug("Programmer Panel Buttons cleared of action listeners");
+        } else if (calculatorView == VIEW_SCIENTIFIC) {
+            clearButtonActions(scientificPanel.getAllScientificOperatorButtons());
         }
     }
 
@@ -3977,6 +4035,10 @@ public class Calculator extends JFrame
         LOGGER.debug("adding text: '{}'", text);
         if (calculatorView == VIEW_BASIC || calculatorView == VIEW_SCIENTIFIC) {
             textPane.setText(NEWLINE + text);
+            if (calculatorView == VIEW_SCIENTIFIC) {
+                StyledDocument document = textPane.getStyledDocument();
+                document.setCharacterAttributes(0, document.getLength(), SimpleAttributeSet.EMPTY, true);
+            }
         } else if (calculatorView == VIEW_PROGRAMMER) {
             programmerPanel.appendTextForProgrammerPanel(text);
         } else {
@@ -4056,6 +4118,8 @@ public class Calculator extends JFrame
     {
         return helpString;
     }
+
+    public boolean isSuperScriptActive() { return superScriptActive; }
 
     /**************** SETTERS ****************/
     public void setHelpString(String helpString)
@@ -4291,6 +4355,8 @@ public class Calculator extends JFrame
         this.memoryRecallPosition = memoryRecallPosition;
         LOGGER.debug("MemoryRecallPosition set to {}", memoryRecallPosition);
     }
+
+    public void setSuperScriptActive(boolean superScriptActive) { this.superScriptActive = superScriptActive; }
 
     public JTextPane getTextPane()
     {
@@ -4649,5 +4715,11 @@ public class Calculator extends JFrame
     public void setPemdasIsActive(boolean pemdasIsActive)
     {
         this.pemdasIsActive = pemdasIsActive;
+    }
+
+    public void setValueAt(String value)
+    {
+        values[valuesPosition] = value;
+        LOGGER.debug("Values[{}] set to {}", valuesPosition, value);
     }
 }
