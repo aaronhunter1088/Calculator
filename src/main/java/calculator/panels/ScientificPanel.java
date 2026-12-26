@@ -427,9 +427,9 @@ public class ScientificPanel extends JPanel
         }
     }
 
-    public void appendSuperScriptNumber(String number)
+    public void appendSuperScriptNumber(String input)
     {
-        calculator.setValueAt(calculator.getValueAt() + number);
+        calculator.setValueAt(calculator.getValueAt() + input);
         displayPower();
     }
 
@@ -523,12 +523,26 @@ public class ScientificPanel extends JPanel
     {
         String buttonChoice = actionEvent.getActionCommand();
         logActionButton(buttonChoice, LOGGER);
+        calculator.getProgrammerPanel().setCalculator(calculator);
+        String updatedExpression = calculator.getProgrammerPanel().performLeftParenthesis();
+        calculator.appendTextToPane(updatedExpression);
+        calculator.writeHistory(buttonChoice, false);
+        calculator.setPemdasIsActive(true);
+        confirm(calculator, LOGGER, pressedButton(buttonChoice));
     }
 
     public void performRightParenthesisButtonAction(ActionEvent actionEvent)
     {
         String buttonChoice = actionEvent.getActionCommand();
         logActionButton(buttonChoice, LOGGER);
+        String textPaneValue = calculator.getTextPaneValue();
+        if (!textPaneValue.contains(LEFT_PARENTHESIS)) {
+            confirm(calculator, LOGGER, cannotPerformOperation(buttonChoice) + ". No " + LEFT_PARENTHESIS + " exists yet");
+            return;
+        }
+        calculator.getProgrammerPanel().setCalculator(calculator);
+        calculator.getProgrammerPanel().performRightParenthesis(textPaneValue, buttonChoice);
+        confirm(calculator, LOGGER, pressedButton(buttonChoice));
     }
 
     /* GETTERS */

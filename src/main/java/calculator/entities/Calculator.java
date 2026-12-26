@@ -2105,7 +2105,10 @@ public class Calculator extends JFrame
     {
         String buttonChoice = actionEvent.getActionCommand();
         logActionButton(buttonChoice, LOGGER);
-        if (!resolvePowerOperand()) return;
+        if (isSuperScriptActive()) {
+            scientificPanel.appendSuperScriptNumber(buttonChoice);
+            return;
+        } else if (!resolvePowerOperand()) return;
         String textPaneValue = removeThousandsDelimiter(getTextPaneValue(), getThousandsDelimiter());
         if (textPaneContainsBadText()) {
             confirm(this, LOGGER, cannotPerformOperation(ADDITION));
@@ -2197,7 +2200,10 @@ public class Calculator extends JFrame
     {
         String buttonChoice = actionEvent.getActionCommand();
         logActionButton(buttonChoice, LOGGER);
-        if (!resolvePowerOperand()) return;
+        if (isSuperScriptActive()) {
+            scientificPanel.appendSuperScriptNumber(buttonChoice);
+            return;
+        } else if (!resolvePowerOperand()) return;
         String textPaneValue = removeThousandsDelimiter(getTextPaneValue(), getThousandsDelimiter());
         if (textPaneContainsBadText()) {
             confirm(this, LOGGER, cannotPerformOperation(SUBTRACTION));
@@ -2294,7 +2300,10 @@ public class Calculator extends JFrame
     {
         String buttonChoice = actionEvent.getActionCommand();
         logActionButton(buttonChoice, LOGGER);
-        if (!resolvePowerOperand()) return;
+        if (isSuperScriptActive()) {
+            scientificPanel.appendSuperScriptNumber(buttonChoice);
+            return;
+        } else if (!resolvePowerOperand()) return;
         String textPaneValue = removeThousandsDelimiter(getTextPaneValue(), getThousandsDelimiter());
         if (textPaneContainsBadText()) {
             confirm(this, LOGGER, cannotPerformOperation(MULTIPLICATION));
@@ -2385,7 +2394,10 @@ public class Calculator extends JFrame
     {
         String buttonChoice = actionEvent.getActionCommand();
         logActionButton(buttonChoice, LOGGER);
-        if (!resolvePowerOperand()) return;
+        if (isSuperScriptActive()) {
+            scientificPanel.appendSuperScriptNumber(buttonChoice);
+            return;
+        } else if (!resolvePowerOperand()) return;
         String textPaneValue = removeThousandsDelimiter(getTextPaneValue(), getThousandsDelimiter());
         if (textPaneContainsBadText()) {
             confirm(this, LOGGER, cannotPerformOperation(DIVISION));
@@ -2543,7 +2555,11 @@ public class Calculator extends JFrame
             values[0] = expressionWithNewNumber;
             valuesPosition = 0;
             //setNegativeNumber(isNegativeNumber(values[0]));
-            programmerPanel.appendTextForProgrammerPanel(expressionWithNewNumber);
+            if (calculatorView == VIEW_PROGRAMMER) {
+                programmerPanel.appendTextForProgrammerPanel(expressionWithNewNumber);
+            } else if (calculatorView == VIEW_SCIENTIFIC) {
+                appendTextToPane(expressionWithNewNumber);
+            }
             writeHistory(buttonChoice, false);
             updateMemoryButtonsState();
             confirm(this, LOGGER, pressedButton(buttonChoice));
