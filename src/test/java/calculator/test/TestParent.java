@@ -251,7 +251,7 @@ public abstract class TestParent
             case PERCENT -> calculator.getBasicPanel().performPercentButtonAction(actionEvent);
             case RIGHT_PARENTHESIS -> calculator.getProgrammerPanel().performRightParenthesisButtonAction(actionEvent);
             case RSH -> calculator.getProgrammerPanel().performRightShiftButtonAction(actionEvent);
-            case SQUARED -> calculator.getBasicPanel().performSquaredButtonAction(actionEvent);
+            case SQUARED -> calculator.performSquaredButtonAction(actionEvent);
             case SQUARE_ROOT -> calculator.performSquareRootButtonAction(actionEvent);
             case SUBTRACTION -> calculator.performSubtractButtonAction(actionEvent);
             case XOR -> calculator.getProgrammerPanel().performXorButtonAction(actionEvent);
